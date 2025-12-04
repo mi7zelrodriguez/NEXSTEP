@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>SNEAKERS PRO | Official Store</title>
+    
+    <link rel="stylesheet" href="{{ asset('css/estilos.css') }}">
+    
+    @stack('styles')
+</head>
+
+<body class="page-{{ Route::currentRouteName() }}">
+    <main id="mainContent">
+
+        <header class="site-header">
+            <div class="header-inner">
+                <a href="{{ route('home') }}" class="brand-logo">
+                    <img src="{{ asset('img/logo.png') }}" alt="Sneakers Pro Logo" class="logo-image">
+                    <span class="logo-fallback">SNEAKERS<span style="color:#777">PRO</span></span>
+                </a>
+
+                <nav class="nav-menu">
+                    <a href="{{ route('home') }}" class="nav-link">Inicio</a>
+                    <a href="{{ route('catalogo') }}" class="nav-link">Colección</a>
+                    <a href="{{ route('soporte') }}" class="nav-link">Soporte</a>
+                </nav>
+
+                <div class="nav-actions">
+                    <div class="search-wrapper">
+                        <form action="{{ route('catalogo') }}" method="GET" class="search-form">
+                            <input type="text" name="q" placeholder="Buscar..." class="search-input">
+                            <button type="submit">🔍</button>
+                        </form>
+                    </div>
+
+                    <div class="cart-trigger" id="cartTrigger">
+                        <div class="cart-btn-wrap">
+                            <svg class="cart-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                                <line x1="3" y1="6" x2="21" y2="6"></line>
+                                <path d="M16 10a4 4 0 0 1-8 0"></path>
+                            </svg>
+                            <span class="cart-count cart-count-number">{{ session('cart_count', 0) }}</span>
+                        </div>
+                        <span>CARRITO</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        @include('partials.cart-drawer')
+
+        @yield('content')
+
+    </main>
+
+    <footer style="background: #111; color: #fff; padding: 60px 0; margin-top: 60px;">
+        <div class="container">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px;">
+                <div>
+                    <h4 style="margin-bottom:20px; text-transform:uppercase; letter-spacing:1px;">Ayuda</h4>
+                    <ul style="line-height:2; color:#999; font-size:14px;">
+                        <li>Envíos y Entregas</li>
+                        <li>Devoluciones</li>
+                        <li>Opciones de Pago</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 style="margin-bottom:20px; text-transform:uppercase; letter-spacing:1px;">Empresa</h4>
+                    <ul style="line-height:2; color:#999; font-size:14px;">
+                        <li>Noticias</li>
+                        <li>Carreras</li>
+                        <li>Inversores</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 style="margin-bottom:20px; text-transform:uppercase; letter-spacing:1px;">Social</h4>
+                    <ul style="line-height:2; color:#999; font-size:14px;">
+                        <li>Instagram</li>
+                        <li>Twitter</li>
+                        <li>Facebook</li>
+                    </ul>
+                </div>
+            </div>
+            <div style="border-top: 1px solid #333; margin-top:40px; padding-top:20px; text-align:center; color:#555; font-size:12px;">
+                &copy; {{ date('Y') }} Sneakers Pro Inc. Todos los derechos reservados.
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ asset('js/app.js') }}"></script>
+    <script src="{{ asset('js/soporte.js') }}"></script>
+    @stack('scripts')
+</body>
+</html>
