@@ -6,7 +6,8 @@ use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\SoporteController;
-
+use App\Http\Controllers\AutenticacionController;
+    
 // Página de Inicio
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
@@ -28,3 +29,16 @@ Route::get('/confirmacion/{orden}', [CheckoutController::class, 'success'])->nam
 Route::get('/soporte', function () {
     return view('soporte'); // Si es estática, podemos retornar la vista directamente
 })->name('soporte');
+
+// RUTAS DE AUTENTICACIÓN
+Route::middleware('guest')->group(function () {
+    Route::get('/registro', [AutenticacionController::class, 'mostrarRegistro'])->name('registro');
+    Route::post('/registro', [AutenticacionController::class, 'procesarRegistro']);
+    
+    Route::get('/login', [AutenticacionController::class, 'mostrarLogin'])->name('login');
+    Route::post('/login', [AutenticacionController::class, 'procesarLogin']);
+});
+
+Route::post('/salir', [AutenticacionController::class, 'cerrarSesion'])
+    ->middleware('auth')
+    ->name('logout');

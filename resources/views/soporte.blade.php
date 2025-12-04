@@ -27,7 +27,7 @@
                     <div class="action-icon">📧</div>
                     <h3 class="action-title">Email</h3>
                     <p class="action-desc">Respuesta en 24h</p>
-                    <a href="mailto:soporte@sneakerspro.com" class="action-link">Enviar Email</a>
+                    <a href="mailto:soporte@nexstep.com" class="action-link">Enviar Email</a>
                 </div>
                 <div class="action-card">
                     <div class="action-icon">💬</div>

@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>SNEAKERS PRO | Official Store</title>
-    
+    <title>NEXSTEP | Official Store</title>
+
     <link rel="stylesheet" href="{{ asset('css/estilos.css') }}">
-    
+
     @stack('styles')
 </head>
 
@@ -17,17 +18,34 @@
         <header class="site-header">
             <div class="header-inner">
                 <a href="{{ route('home') }}" class="brand-logo">
-                    <img src="{{ asset('img/logo.png') }}" alt="Sneakers Pro Logo" class="logo-image">
-                    <span class="logo-fallback">SNEAKERS<span style="color:#777">PRO</span></span>
+                    <img src="{{ asset('img/logo.png') }}" alt="NEXSTEP Logo" class="logo-image">
+                    <span class="logo-fallback">NEX<span style="color:#777">STEP</span></span>
                 </a>
 
                 <nav class="nav-menu">
                     <a href="{{ route('home') }}" class="nav-link">Inicio</a>
                     <a href="{{ route('catalogo') }}" class="nav-link">Colección</a>
                     <a href="{{ route('soporte') }}" class="nav-link">Soporte</a>
+
+                    @auth
+                    @endauth
                 </nav>
 
                 <div class="nav-actions">
+
+                    @guest
+                    <a href="{{ route('login') }}" class="nav-link" style="font-size:13px; margin-right:15px;">LOGIN</a>
+                    @else
+                    <div class="user-dropdown" style="margin-right:15px; position:relative; display:inline-block;">
+                        <span style="font-weight:700; font-size:13px; cursor:pointer;" onclick="document.getElementById('logout-form').submit()">
+                            HOLA, {{ strtoupper(Auth::user()->name) }} (SALIR)
+                        </span>
+                        <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+                            @csrf
+                        </form>
+                    </div>
+                    @endguest
+
                     <div class="search-wrapper">
                         <form action="{{ route('catalogo') }}" method="GET" class="search-form">
                             <input type="text" name="q" placeholder="Buscar..." class="search-input">
@@ -85,7 +103,7 @@
                 </div>
             </div>
             <div style="border-top: 1px solid #333; margin-top:40px; padding-top:20px; text-align:center; color:#555; font-size:12px;">
-                &copy; {{ date('Y') }} Sneakers Pro Inc. Todos los derechos reservados.
+                &copy; {{ date('Y') }} NEXSTEP Inc. Todos los derechos reservados.
             </div>
         </div>
     </footer>
@@ -94,4 +112,5 @@
     <script src="{{ asset('js/soporte.js') }}"></script>
     @stack('scripts')
 </body>
+
 </html>

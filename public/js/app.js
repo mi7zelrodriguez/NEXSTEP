@@ -10,7 +10,7 @@ const App = {
     },
 
     init() {
-        console.log('🚀 Sneakers Pro Laravel Engine Started');
+        console.log('🚀 NEXSTEP Laravel Engine Started');
         this.bindGlobalEvents();
         this.initPlugins();
         this.setupCSRF(); // Nuevo para Laravel

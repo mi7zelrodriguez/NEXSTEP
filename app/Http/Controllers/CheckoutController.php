@@ -59,7 +59,7 @@ class CheckoutController extends Controller
 
             // 2. Crear Venta (Cabecera)
             $venta = Venta::create([
-                'numero_pedido' => 'SPK-' . date('Y') . '-' . Str::upper(Str::random(6)),
+                'numero_pedido' => 'NXT-' . date('Y') . '-' . Str::upper(Str::random(6)),
                 'cliente_nombre' => $request->nombre,
                 'cliente_email' => $request->email,
                 'cliente_telefono' => $request->telefono,
