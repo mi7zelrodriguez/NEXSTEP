@@ -17,10 +17,18 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+
+            // --- AGREGADOS PARA E-COMMERCE ---
+            $table->string('telefono')->nullable(); // Para contacto rápido
+            $table->text('direccion')->nullable();  // Para autocompletar envíos
+            $table->boolean('es_admin')->default(false); // true = Administrador
+            // ---------------------------------
+
             $table->rememberToken();
             $table->timestamps();
         });
 
+        // Las tablas de reset y sessions se quedan igual...
         Schema::create('password_reset_tokens', function (Blueprint $table) {
             $table->string('email')->primary();
             $table->string('token');

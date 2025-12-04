@@ -34,15 +34,40 @@
                 <div class="nav-actions">
 
                     @guest
-                    <a href="{{ route('login') }}" class="nav-link" style="font-size:13px; margin-right:15px;">LOGIN</a>
+                    <a href="{{ route('login') }}" class="nav-link" style="font-size:13px; margin-right:15px; font-weight: 700;">LOGIN</a>
                     @else
-                    <div class="user-dropdown" style="margin-right:15px; position:relative; display:inline-block;">
-                        <span style="font-weight:700; font-size:13px; cursor:pointer;" onclick="document.getElementById('logout-form').submit()">
-                            HOLA, {{ strtoupper(Auth::user()->name) }} (SALIR)
-                        </span>
-                        <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
-                            @csrf
-                        </form>
+                    <div class="user-menu-container">
+                        <a href="{{ route('cliente.dashboard') }}" class="user-menu-trigger">
+                            HOLA, {{ strtoupper(explode(' ', Auth::user()->name)[0]) }} <span class="arrow-down">▾</span>
+                        </a>
+
+                        <div class="user-dropdown-menu">
+                            @if(Auth::user()->es_admin)
+                            <a href="{{ route('admin.dashboard') }}" class="dropdown-item admin-item">
+                                <span class="icon">👑</span> Panel Admin
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            @endif
+
+                            <a href="{{ route('cliente.dashboard') }}" class="dropdown-item">
+                                <span class="icon">👤</span> Mi Cuenta
+                            </a>
+                            <a href="{{ route('cliente.pedidos') }}" class="dropdown-item">
+                                <span class="icon">📦</span> Mis Pedidos
+                            </a>
+                            <a href="{{ route('cliente.wishlist') }}" class="dropdown-item">
+                                <span class="icon">❤️</span> Wishlist
+                            </a>
+
+                            <div class="dropdown-divider"></div>
+
+                            <form action="{{ route('logout') }}" method="POST">
+                                @csrf
+                                <button type="submit" class="dropdown-item logout-item">
+                                    <span class="icon">🚪</span> Cerrar Sesión
+                                </button>
+                            </form>
+                        </div>
                     </div>
                     @endguest
 
@@ -65,7 +90,6 @@
                         <span>CARRITO</span>
                     </div>
                 </div>
-            </div>
         </header>
 
         @include('partials.cart-drawer')

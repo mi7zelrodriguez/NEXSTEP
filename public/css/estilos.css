@@ -884,10 +884,11 @@ body.page-home main {
     transition: all 0.3s var(--transition-smooth);
 }
 
+/* Corrección para que la talla seleccionada se vea Negra con texto Blanco */
 .size-option input:checked + .size-box {
-    background: #000;
-    color: #fff;
-    border-color: #000;
+    background-color: #000000 !important; /* Forzamos negro */
+    color: #ffffff !important;             /* Forzamos blanco */
+    border-color: #000000 !important;
 }
 
 .size-box:hover {
@@ -1891,4 +1892,194 @@ body.page-home main {
 .logo-image {
     width: 70px;   /* tamaño estándar para logos en header */
     height: auto;   /* mantiene proporción */
+}
+
+.btn-admin-pill {
+    background: #000;
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-right: 15px;
+    transition: transform 0.2s;
+}
+.btn-admin-pill:hover { transform: scale(1.05); text-decoration: none; }
+
+/* ============================================
+   USER DROPDOWN MENU (PREMIUM)
+   ============================================ */
+.user-menu-container {
+    position: relative;
+    margin-right: 20px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.user-menu-trigger {
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 10px 0;
+    transition: color 0.2s;
+    text-decoration: none; /* Quitar subrayado */
+}
+
+.user-menu-trigger:hover {
+    color: #666;
+}
+
+.arrow-down {
+    font-size: 10px;
+    transition: transform 0.2s;
+}
+
+/* El menú oculto */
+.user-dropdown-menu {
+    position: absolute;
+    top: 100%; /* Justo debajo del trigger */
+    right: 0;
+    width: 220px;
+    background: #fff;
+    border: 1px solid #f0f0f0;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+    padding: 10px 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1000;
+}
+
+/* Mostrar al hacer hover en el contenedor */
+.user-menu-container:hover .user-dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.user-menu-container:hover .arrow-down {
+    transform: rotate(180deg);
+}
+
+/* Items del menú */
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+    text-decoration: none;
+    transition: background 0.2s;
+    width: 100%;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+}
+
+.dropdown-item:hover {
+    background: #f9f9f9;
+    color: #000;
+}
+
+.dropdown-item .icon {
+    font-size: 16px;
+    width: 20px;
+    text-align: center;
+}
+
+/* Divisor */
+.dropdown-divider {
+    height: 1px;
+    background: #eee;
+    margin: 8px 0;
+}
+
+/* Estilos especiales */
+.admin-item {
+    color: #000;
+    font-weight: 800;
+    background: #f4f4f5;
+}
+
+.logout-item {
+    color: #ff3b30;
+}
+
+.logout-item:hover {
+    background: #fff0f0;
+    color: #d32f2f;
+}
+
+/* --- WISHLIST BUTTONS --- */
+
+/* En Tarjeta (Catálogo) */
+.btn-wishlist-card {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    border: none;
+    font-size: 18px;
+    color: #ccc; /* Gris por defecto */
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+.btn-wishlist-card:hover {
+    transform: scale(1.1);
+    background: #fff;
+}
+
+/* En Ficha de Producto (Grande) */
+.btn-wishlist-large {
+    width: 60px;
+    height: 60px; /* Misma altura que el botón de añadir */
+    border-radius: 50%; /* O 12px si prefieres cuadrado */
+    background: #fff;
+    border: 2px solid #eee;
+    font-size: 24px;
+    color: #ccc;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.btn-wishlist-large:hover {
+    border-color: #000;
+}
+
+/* ESTADO ACTIVO (ROJO) */
+.btn-wishlist-card.active,
+.btn-wishlist-large.active {
+    color: #ff3b30; /* Rojo Apple */
+    animation: heartBeat 0.3s ease-in-out;
+}
+
+/* Animación de latido al dar like */
+@keyframes heartBeat {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); }
 }

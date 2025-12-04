@@ -359,6 +359,48 @@ const App = {
     }
 };
 
+/* ============================================
+   LÓGICA WISHLIST (Global)
+   ============================================ */
+window.toggleWishlist = async function(id, btn) {
+    // 1. Verificar si está logueado (Laravel inyecta una variable global o meta tag, 
+    // pero aquí usaremos una comprobación simple o dejamos que el servidor rebote).
+    
+    // Efecto visual optimista (cambia antes de que el servidor responda)
+    const isActive = btn.classList.contains('active');
+    btn.classList.toggle('active');
+
+    try {
+        const response = await fetch("/mi-cuenta/wishlist/toggle", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').content
+            },
+            body: JSON.stringify({ id: id })
+        });
+
+        if (response.status === 401) {
+            // Si no está logueado, redirigir a login
+            window.location.href = "/login";
+            return;
+        }
+
+        const data = await response.json();
+        
+        // Notificación opcional
+        if(window.App && window.App.UI) {
+            window.App.UI.showToast(data.message, "success");
+        }
+
+    } catch (error) {
+        console.error("Error wishlist:", error);
+        // Revertir cambio si falló
+        btn.classList.toggle('active');
+        alert("Ocurrió un error. Intenta nuevamente.");
+    }
+};
+
 document.addEventListener("DOMContentLoaded", () => App.init());
 
 // Estilo para spinner de carga

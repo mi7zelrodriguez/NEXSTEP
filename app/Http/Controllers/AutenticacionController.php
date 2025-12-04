@@ -51,6 +51,12 @@ class AutenticacionController extends Controller
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $request->session()->regenerate();
+            // 1. Si es Admin, mandarlo al Dashboard
+            if (Auth::user()->es_admin) {
+                return redirect()->route('admin.dashboard');
+            }
+
+            // 2. Si es usuario normal, intentar ir a donde quería ir (o al home)
             return redirect()->intended(route('home'));
         }
 

@@ -13,6 +13,7 @@ class Venta extends Model
 
     protected $fillable = [
         'numero_pedido',
+        'user_id',
         'cliente_nombre',
         'cliente_email',
         'cliente_telefono',
@@ -36,5 +37,10 @@ class Venta extends Model
     public function metodoPago()
     {
         return $this->belongsTo(MetodoPago::class);
+    }
+
+    public function usuario()
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 }
