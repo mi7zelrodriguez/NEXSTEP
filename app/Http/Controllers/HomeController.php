@@ -2,12 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Repositories\Contracts\ProductoRepositoryInterface;
 
 class HomeController extends Controller
 {
+    protected $productoRepo;
+
+    public function __construct(ProductoRepositoryInterface $productoRepo)
+    {
+        $this->productoRepo = $productoRepo;
+    }
+
     public function index()
     {
-        return view('home');
+        // Traemos destacados usando el patrón repositorio
+        $destacados = $this->productoRepo->obtenerDestacados(4);
+        return view('home', compact('destacados'));
     }
 }

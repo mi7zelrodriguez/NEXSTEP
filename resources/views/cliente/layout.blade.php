@@ -1,14 +1,13 @@
 @extends('layouts.app')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/styles-cliente.css') }}">
-@endpush
+    @endpush
 
 @section('content')
 <div class="account-layout">
     <aside class="account-nav">
         <div class="account-welcome">Bienvenido de nuevo,</div>
-        <div class="account-name">{{ Auth::user()->name }}</div>
+        <div class="account-name">{{ Auth::user()->nombre }}</div>
         
         <ul class="account-menu">
             <li>
@@ -23,13 +22,13 @@
             </li>
             <li>
                 <a href="{{ route('cliente.wishlist') }}" class="account-link {{ request()->routeIs('cliente.wishlist') ? 'active' : '' }}">
-                    <span>❤️</span> Wishlist
+                    <span>❤️</span> Favoritos
                 </a>
             </li>
             <li style="margin-top: 30px;">
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
-                    <button type="submit" class="account-link" style="background:none; border:none; width:100%; cursor:pointer; color: #ff3b30;">
+                    <button type="submit" class="account-link" style="background:none; border:none; width:100%; cursor:pointer; color: #ff3b30; justify-content: flex-start;">
                         <span>🚪</span> Cerrar Sesión
                     </button>
                 </form>

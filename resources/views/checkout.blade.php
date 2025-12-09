@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('css/styles-checkout.css') }}">
+    {{-- <link rel="stylesheet" href="{{ asset('css/styles-checkout.css') }}"> --}}
 @endpush
 
 @section('content')
@@ -18,9 +18,11 @@
             </div>
 
             <form id="checkout-form" action="{{ route('checkout.process') }}" method="POST" class="checkout-form">
-                @csrf @if ($errors->any())
+                @csrf
+
+                @if ($errors->any())
                     <div style="background-color: #fee2e2; color: #b91c1c; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1.5rem;">
-                        <ul>
+                        <ul style="list-style: inside;">
                             @foreach ($errors->all() as $error)
                                 <li>{{ $error }}</li>
                             @endforeach
@@ -31,37 +33,72 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label class="form-label">Nombre Completo *</label>
-                        <input type="text" name="nombre" class="form-input" required placeholder="Ej. Juan Pérez López" value="{{ old('nombre') }}">
+                        <input type="text" 
+                               name="cliente_nombre" 
+                               class="form-input" 
+                               required 
+                               placeholder="Ej. Juan Pérez" 
+                               value="{{ old('cliente_nombre', Auth::user()?->nombre) }}">
+                    </div>
+                </div>
+
+                <div class="form-row form-row-2">
+                    <div class="form-group">
+                        <label class="form-label">Email *</label>
+                        <input type="email" 
+                               name="cliente_email" 
+                               class="form-input" 
+                               required 
+                               placeholder="tu@email.com" 
+                               value="{{ old('cliente_email', Auth::user()?->email) }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Teléfono *</label>
+                        <input type="tel" 
+                               name="cliente_telefono" 
+                               class="form-input" 
+                               required 
+                               placeholder="+51 999 999 999" 
+                               value="{{ old('cliente_telefono', Auth::user()?->telefono) }}">
                     </div>
                 </div>
 
                 <div class="form-row">
                     <div class="form-group">
                         <label class="form-label">Dirección Completa *</label>
-                        <input type="text" name="direccion" class="form-input" required placeholder="Calle, Número, Departamento" value="{{ old('direccion') }}">
+                        <input type="text" 
+                               name="cliente_direccion" 
+                               class="form-input" 
+                               required 
+                               placeholder="Calle, Número, Dpto/Int" 
+                               value="{{ old('cliente_direccion') }}">
                     </div>
                 </div>
 
                 <div class="form-row form-row-2">
                     <div class="form-group">
                         <label class="form-label">Ciudad *</label>
-                        <input type="text" name="ciudad" class="form-input" required placeholder="Ej. Lima" value="{{ old('ciudad') }}">
+                        <input type="text" 
+                               name="cliente_ciudad" 
+                               class="form-input" 
+                               required 
+                               placeholder="Ej. Lima" 
+                               value="{{ old('cliente_ciudad') }}">
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Código Postal</label>
-                        <input type="text" name="codigo_postal" class="form-input" placeholder="15001" value="{{ old('codigo_postal') }}">
+                        <label class="form-label">Código Postal *</label>
+                        <input type="text" 
+                               name="cliente_codigo_postal" 
+                               class="form-input" 
+                               required
+                               placeholder="15001" 
+                               value="{{ old('cliente_codigo_postal') }}">
                     </div>
                 </div>
 
-                <div class="form-row form-row-2">
-                    <div class="form-group">
-                        <label class="form-label">Teléfono *</label>
-                        <input type="tel" name="telefono" class="form-input" required placeholder="+51 999 999 999" value="{{ old('telefono') }}">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Email *</label>
-                        <input type="email" name="email" class="form-input" required placeholder="tu@email.com" value="{{ old('email') }}">
-                    </div>
+                <div class="form-group" style="margin-top: 20px;">
+                    <label class="form-label">Notas del Pedido (Opcional)</label>
+                    <textarea name="notas" class="form-input" rows="2" placeholder="Referencia de entrega, etc.">{{ old('notas') }}</textarea>
                 </div>
 
                 <div class="checkout-step" style="margin-top: 50px;">
@@ -73,41 +110,37 @@
                 </div>
 
                 <div class="payment-methods">
+                    @foreach($metodosPago as $metodo)
                     <label class="payment-option">
-                        <input type="radio" name="pago_id" value="1" checked class="payment-radio">
+                        <input type="radio" 
+                               name="metodo_pago_id" 
+                               value="{{ $metodo->id }}" 
+                               class="payment-radio" 
+                               {{ $loop->first ? 'checked' : '' }}
+                               required>
+                        
                         <div class="payment-card">
-                            <div class="payment-icon">💳</div>
+                            <div class="payment-icon">
+                                @if(Str::contains(strtolower($metodo->nombre), 'tarjeta')) 💳 
+                                @elseif(Str::contains(strtolower($metodo->nombre), 'paypal')) 🅿️ 
+                                @else 🏦 @endif
+                            </div>
                             <div class="payment-details">
-                                <div class="payment-name">Tarjeta de Crédito / Débito</div>
-                                <div class="payment-desc">Visa, Mastercard, American Express</div>
+                                <div class="payment-name">{{ $metodo->nombre }}</div>
+                                <div class="payment-desc">{{ $metodo->instrucciones ?? 'Procesamiento seguro' }}</div>
                             </div>
                             <div class="payment-check">✓</div>
                         </div>
                     </label>
+                    @endforeach
+                </div>
 
-                    <label class="payment-option">
-                        <input type="radio" name="pago_id" value="2" class="payment-radio">
-                        <div class="payment-card">
-                            <div class="payment-icon">🅿️</div>
-                            <div class="payment-details">
-                                <div class="payment-name">PayPal</div>
-                                <div class="payment-desc">Pago seguro con tu cuenta PayPal</div>
-                            </div>
-                            <div class="payment-check">✓</div>
-                        </div>
-                    </label>
-
-                    <label class="payment-option">
-                        <input type="radio" name="pago_id" value="3" class="payment-radio">
-                        <div class="payment-card">
-                            <div class="payment-icon">🏦</div>
-                            <div class="payment-details">
-                                <div class="payment-name">Transferencia Bancaria</div>
-                                <div class="payment-desc">Recibe los datos tras confirmar</div>
-                            </div>
-                            <div class="payment-check">✓</div>
-                        </div>
-                    </label>
+                <div class="form-group" style="margin-top: 20px;">
+                    <label class="form-label">¿Tienes un cupón?</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" name="codigo_cupon" class="form-input" placeholder="Ingresa tu código" value="{{ old('codigo_cupon') }}">
+                        <button type="button" class="btn-black" style="padding: 0 20px; font-size: 14px;" onclick="alert('Funcionalidad de validación AJAX pendiente de implementación visual')">Aplicar</button>
+                    </div>
                 </div>
 
                 <button type="submit" class="btn-checkout-submit">
@@ -124,47 +157,61 @@
         <div class="checkout-right">
             <div class="order-summary-card">
                 <h2 class="summary-title">Resumen del Pedido</h2>
+                
                 <div class="summary-items">
-                    @if(count($cart) > 0)
-                        @foreach($cart as $item)
+                    @if(count($carritoDTO->items) > 0)
+                        @foreach($carritoDTO->items as $item)
                             <div class="summary-item">
                                 <div class="summary-item-info">
-                                    <div class="summary-item-name">{{ $item['nombre'] }}</div>
+                                    <div class="summary-item-name">{{ $item->nombreProducto }}</div>
                                     <div class="summary-item-qty">
-                                        Cant: {{ $item['cantidad'] }} 
-                                        @if(isset($item['talla']) && $item['talla'] != 'N/A') | Talla: {{ $item['talla'] }} @endif
+                                        Cant: {{ $item->cantidad }} | Talla: {{ $item->talla }}
                                     </div>
                                 </div>
                                 <div class="summary-item-price">
-                                    $ {{ number_format($item['precio'] * $item['cantidad'], 2) }}
+                                    $ {{ number_format($item->subtotal, 2) }}
                                 </div>
                             </div>
                         @endforeach
                     @else
                         <div class="summary-empty">
-                            <p>Tu carrito está vacío</p>
+                            <p>Tu carrito parece estar vacío</p>
                             <a href="{{ route('catalogo') }}" class="btn-black">Ir a comprar</a>
                         </div>
                     @endif
                 </div>
 
-                @if(count($cart) > 0)
+                @if(count($carritoDTO->items) > 0)
                     <div class="summary-breakdown">
                         <div class="summary-row">
                             <span>Subtotal</span>
-                            <span>$ {{ number_format($subtotal, 2) }}</span>
+                            <span>$ {{ number_format($totales['subtotal'], 2) }}</span>
                         </div>
+                        
+                        @if($totales['descuentos'] > 0)
+                        <div class="summary-row" style="color: #00c851;">
+                            <span>Descuento</span>
+                            <span>- $ {{ number_format($totales['descuentos'], 2) }}</span>
+                        </div>
+                        @endif
+
                         <div class="summary-row">
                             <span>Envío</span>
-                            @if($envio == 0)
+                            @if($totales['costo_envio'] == 0)
                                 <span class="free-badge">GRATIS</span>
                             @else
-                                <span>$ {{ number_format($envio, 2) }}</span>
+                                <span>$ {{ number_format($totales['costo_envio'], 2) }}</span>
                             @endif
                         </div>
+
+                        <div class="summary-row">
+                            <span>Impuestos (IGV 18%)</span>
+                            <span>$ {{ number_format($totales['impuestos'], 2) }}</span>
+                        </div>
+
                         <div class="summary-row summary-row-total">
                             <span>Total a Pagar</span>
-                            <span class="total-amount">$ {{ number_format($total, 2) }}</span>
+                            <span class="total-amount">$ {{ number_format($totales['gran_total'], 2) }}</span>
                         </div>
                     </div>
                 @endif
@@ -176,6 +223,7 @@
                 <div class="trust-item"><div class="trust-icon">↩️</div><div class="trust-text">Devolución Fácil</div></div>
             </div>
         </div>
+
     </div>
 </div>
 @endsection

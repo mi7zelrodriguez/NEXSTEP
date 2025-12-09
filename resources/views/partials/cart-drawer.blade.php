@@ -6,26 +6,23 @@
         </div>
 
         <div class="cart-items" id="cartItemsContainer">
-            @include('partials.cart-items')
+            @if(isset($carritoDTO) && count($carritoDTO->items) > 0)
+                @include('partials.cart-items', ['carrito' => $carritoDTO])
+            @else
+                <div class="cart-empty">
+                    <div class="empty-icon">🛒</div>
+                    <p>Tu carrito está vacío</p>
+                    <a href="{{ route('catalogo') }}" class="btn-empty-cart">Ir a comprar</a>
+                </div>
+            @endif
         </div>
 
-        @php
-            $totalDrawer = 0;
-            if(session('cart')) {
-                foreach(session('cart') as $item) {
-                    $totalDrawer += $item['precio'] * $item['cantidad'];
-                }
-            }
-        @endphp
-
-        @if(session('cart') && count(session('cart')) > 0)
-            <div class="cart-footer" id="cartFooter" style="display: block;">
-        @else
-            <div class="cart-footer" id="cartFooter" style="display: none;">
-        @endif
+        <div class="cart-footer" id="cartFooter" @if(isset($carritoDTO) && count($carritoDTO->items) > 0) @else style="display: none;" @endif>
             <div class="cart-total">
                 <span>Subtotal Estimado</span>
-                <span class="cart-total-price" id="cartTotalText">${{ number_format($totalDrawer, 2) }}</span>
+                <span class="cart-total-price" id="cartTotalText">
+                    $ {{ isset($carritoDTO) ? number_format($carritoDTO->totalGeneral, 2) : '0.00' }}
+                </span>
             </div>
             <a href="{{ route('checkout') }}" class="btn-checkout">
                 <span>PROCESAR PAGO</span>

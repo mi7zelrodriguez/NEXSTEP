@@ -2,43 +2,47 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Producto;
+use App\Repositories\Contracts\ProductoRepositoryInterface;
+use App\Models\Categoria;
+use App\Models\Marca;
 use Illuminate\Http\Request;
 
 class CatalogoController extends Controller
 {
+    protected $productoRepo;
+
+    public function __construct(ProductoRepositoryInterface $productoRepo)
+    {
+        $this->productoRepo = $productoRepo;
+    }
+
     public function index(Request $request)
     {
-        // Iniciamos la consulta
-        $query = Producto::query()->where('activo', true);
+        // Nota: El repositorio podría extenderse para aceptar filtros complejos
+        // Por simplicidad en la migración, usamos el método básico o extendemos la consulta aquí
+        // idealmente el repo debe tener un método `filtrar(array $criterios)`
+        
+        $query = \App\Models\Producto::with(['categoria', 'imagenes', 'variantes'])->where('esta_activo', true);
 
-        // 1. Filtro por Búsqueda (?q=nike)
         if ($request->filled('q')) {
-            $query->where(function($q) use ($request) {
-                $q->where('nombre', 'like', '%' . $request->q . '%')
-                  ->orWhere('descripcion', 'like', '%' . $request->q . '%');
-            });
+            $query->where('nombre', 'like', '%' . $request->q . '%');
         }
 
-        // 2. Filtro por Categoría (?cat=running)
         if ($request->filled('cat')) {
-            // Usamos whereHas para filtrar por la relación 'categoria'
-            $query->whereHas('categoria', function($q) use ($request) {
-                $q->where('nombre', $request->cat);
-            });
+            $query->whereHas('categoria', fn($q) => $q->where('slug', $request->cat));
         }
 
-        // Obtenemos los resultados
-        $productos = $query->get();
-
+        $productos = $query->paginate(12);
+        
         return view('catalogo', compact('productos'));
     }
 
-    public function show($id)
+    public function show($id) // Cambiado a ID para mantener compatibilidad con tus rutas, idealmente Slug
     {
-        // Busca el producto o lanza error 404 si no existe
-        $producto = Producto::with('categoria')->findOrFail($id);
-
+        // Eloquent directo o Repo. Usamos Eloquent con relaciones necesarias para la vista
+        $producto = \App\Models\Producto::with(['variantes', 'imagenes', 'marca', 'categoria'])
+                    ->findOrFail($id);
+                    
         return view('producto', compact('producto'));
     }
 }

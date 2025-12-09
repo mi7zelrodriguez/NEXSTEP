@@ -1,9 +1,5 @@
 @extends('layouts.app')
 
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('css/styles-producto.css') }}">
-@endpush
-
 @section('content')
 <div class="product-detail-container">
 
@@ -16,28 +12,46 @@
     </div>
 
     <div class="product-layout">
+        
         <div class="detail-gallery">
             <div class="main-image-wrapper">
-                @php
-                    $imgUrl = Str::startsWith($producto->imagen, 'http') ? $producto->imagen : asset('img/'.$producto->imagen);
-                @endphp
-                <img src="{{ $imgUrl }}" alt="{{ $producto->nombre }}" class="detail-main-img" id="mainImage">
+                <img src="{{ $producto->imagen_principal }}" alt="{{ $producto->nombre }}" class="detail-main-img" id="mainImage">
+                <div class="image-zoom-hint">Pasa el mouse para zoom</div>
             </div>
+            
+            @if($producto->imagenes->count() > 0)
+            <div class="thumbnail-grid">
+                <div class="thumbnail active" data-src="{{ $producto->imagen_principal }}">
+                    <img src="{{ $producto->imagen_principal }}" alt="Principal">
+                </div>
+                @foreach($producto->imagenes as $img)
+                    <div class="thumbnail" data-src="{{ asset('storage/'.$img->ruta_imagen) }}">
+                        <img src="{{ asset('storage/'.$img->ruta_imagen) }}" alt="Vista {{ $loop->iteration }}">
+                    </div>
+                @endforeach
+            </div>
+            @endif
         </div>
 
         <div class="detail-info">
+            
             <div class="product-badges">
-                @if($producto->stock < 10)
+                @php $stockTotal = $producto->variantes->sum('stock_cantidad'); @endphp
+                
+                @if($stockTotal > 0 && $stockTotal < 5)
                     <span class="badge badge-warning">⚡ Últimas unidades</span>
+                @elseif($stockTotal == 0)
+                    <span class="badge badge-danger" style="background:#ffebee; color:#c62828;">Agotado</span>
+                @else
+                    <span class="badge badge-stock">✓ En stock</span>
                 @endif
-                <span class="badge badge-stock">✓ En stock: {{ $producto->stock }}</span>
             </div>
 
-            <span class="detail-cat">{{ optional($producto->categoria)->nombre }}</span>
+            <span class="detail-cat">{{ $producto->categoria->nombre ?? 'Colección' }}</span>
             <h1 class="detail-title">{{ $producto->nombre }}</h1>
             
             <div class="detail-price-section">
-                <div class="detail-price">$ {{ number_format($producto->precio, 2) }}</div>
+                <div class="detail-price">$ {{ number_format($producto->precio_base, 2) }}</div>
             </div>
 
             <div class="detail-desc">
@@ -46,42 +60,51 @@
 
             <form action="{{ route('cart.add') }}" method="POST" class="form-agregar-carrito">
                 @csrf
-                <input type="hidden" name="id_producto" value="{{ $producto->id }}">
-
+                
                 <div class="size-selector">
                     <span class="size-label">Seleccionar Talla</span>
-                    <div class="sizes-grid">
-                        @foreach([38, 39, 40, 41, 42, 43] as $talla)
-                        <label class="size-option">
-                            <input type="radio" name="talla" value="{{ $talla }}" required>
-                            <span class="size-box">EU {{ $talla }}</span>
-                        </label>
-                        @endforeach
-                    </div>
+                    
+                    @if($producto->variantes->count() > 0)
+                        <div class="sizes-grid">
+                            @foreach($producto->variantes as $variante)
+                                <label class="size-option {{ $variante->stock_cantidad == 0 ? 'sold-out' : '' }}">
+                                    <input type="radio" 
+                                           name="variante_id" 
+                                           value="{{ $variante->id }}" 
+                                           data-stock="{{ $variante->stock_cantidad }}"
+                                           {{ $variante->stock_cantidad == 0 ? 'disabled' : '' }}
+                                           required>
+                                    <span class="size-box">{{ $variante->talla }}</span>
+                                </label>
+                            @endforeach
+                        </div>
+                        <small id="stockDisplay" style="color:#666; display:block; margin-top:10px; font-size:13px; min-height:20px;"></small>
+                    @else
+                        <p style="color:red; font-size:13px;">Producto no disponible temporalmente (Sin variantes).</p>
+                    @endif
                 </div>
 
-                <div class="quantity-selector" style="margin-bottom: 30px;">
+                <div class="quantity-selector">
                     <span class="size-label">Cantidad</span>
-                    <div class="quantity-controls" style="display: inline-flex; border: 1px solid #e5e5e5; border-radius: 8px; overflow: hidden;">
-                        <button type="button" class="qty-btn" onclick="updateQty(-1)" style="width: 45px; height: 45px; background: white; border: none; font-size: 20px; cursor: pointer;">−</button>
+                    <div class="quantity-controls">
+                        <button type="button" class="qty-btn" onclick="updateQty(-1)">−</button>
                         
                         <input type="number" 
                                name="cantidad" 
                                id="cantidadInput" 
                                value="1" 
                                min="1" 
-                               max="{{ $producto->stock }}" 
+                               max="5" 
                                class="qty-input" 
-                               style="width: 50px; text-align: center; border: none; font-weight: 700; font-size: 18px;" 
                                readonly>
                         
-                        <button type="button" class="qty-btn" onclick="updateQty(1)" style="width: 45px; height: 45px; background: white; border: none; font-size: 20px; cursor: pointer;">+</button>
+                        <button type="button" class="qty-btn" onclick="updateQty(1)">+</button>
                     </div>
                 </div>
 
                 <div class="action-buttons">
-                    <button type="submit" class="btn-add-large">
-                        <span class="btn-text">Añadir a la Cesta</span>
+                    <button type="submit" class="btn-add-large" {{ $stockTotal == 0 ? 'disabled style=opacity:0.5;cursor:not-allowed' : '' }}>
+                        <span class="btn-text">{{ $stockTotal == 0 ? 'Agotado' : 'Añadir a la Cesta' }}</span>
                     </button>
 
                     <button type="button" 
@@ -91,24 +114,36 @@
                     </button>
                 </div>
             </form>
+
+            <div class="product-accordion">
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span>Características</span>
+                        <span class="accordion-icon">+</span>
+                    </div>
+                    <div class="accordion-content">
+                        <ul class="detail-list">
+                            <li>Diseño ergonómico avanzado</li>
+                            <li>Suela de alta tracción</li>
+                            <li>Materiales transpirables</li>
+                            <li>Garantía de originalidad NEXSTEP</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <span>Envíos y Devoluciones</span>
+                        <span class="accordion-icon">+</span>
+                    </div>
+                    <div class="accordion-content">
+                        <p style="font-size:14px; color:#666;">
+                            Envíos gratuitos en pedidos superiores a $100. Devoluciones gratuitas dentro de los 30 días posteriores a la recepción.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 </div>
-
-@push('scripts')
-<script>
-    // Lógica simple para los botones de cantidad
-    function updateQty(change) {
-        const input = document.getElementById('cantidadInput');
-        const maxStock = parseInt(input.getAttribute('max'));
-        let newVal = parseInt(input.value) + change;
-
-        if (newVal < 1) newVal = 1;
-        if (newVal > maxStock) newVal = maxStock;
-
-        input.value = newVal;
-    }
-</script>
-@endpush
-
 @endsection

@@ -3,34 +3,46 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Venta;
+use App\Repositories\Contracts\PedidoRepositoryInterface;
+use App\Models\Pedido;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class VentaAdminController extends Controller
 {
+    protected $pedidoRepo;
+
+    public function __construct(PedidoRepositoryInterface $pedidoRepo)
+    {
+        $this->pedidoRepo = $pedidoRepo;
+    }
+
     public function index()
     {
-        // Traemos ventas con relaciones para no hacer N+1 queries
-        $ventas = Venta::with(['metodoPago'])->latest()->paginate(15);
+        $ventas = Pedido::with(['usuario', 'detalles'])->latest()->paginate(15);
         return view('admin.ventas.index', compact('ventas'));
     }
 
     public function show($id)
     {
-        $venta = Venta::with(['detalles.producto', 'metodoPago'])->findOrFail($id);
+        $venta = Pedido::with(['detalles.variante.producto', 'usuario'])->findOrFail($id);
         return view('admin.ventas.show', compact('venta'));
     }
 
     public function update(Request $request, $id)
     {
-        $venta = Venta::findOrFail($id);
-        
-        // Validación simple del estado
         $request->validate([
             'estado' => 'required|in:pendiente,pagado,enviado,cancelado'
         ]);
 
-        $venta->update(['estado' => $request->estado]);
+        $pedido = Pedido::findOrFail($id);
+        
+        // Usamos el repositorio para asegurar que se guarde el historial
+        $this->pedidoRepo->actualizarEstado(
+            $pedido, 
+            $request->estado, 
+            "Cambio manual por administrador: " . Auth::user()->nombre
+        );
 
         return back()->with('success', 'Estado del pedido actualizado correctamente.');
     }

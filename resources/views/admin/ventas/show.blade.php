@@ -19,51 +19,61 @@
                 <tr style="background: transparent;">
                     <th style="padding-left:0;">Producto</th>
                     <th>Cant</th>
-                    <th>Precio</th>
+                    <th>Precio Unit.</th>
                     <th style="text-align: right;">Total</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach($venta->detalles as $detalle)
                 <tr>
-                    <td style="padding-left:0; display:flex; gap:15px; align-items:center;">
-                        <img src="{{ Str::startsWith($detalle->producto->imagen, 'http') ? $detalle->producto->imagen : asset('img/'.$detalle->producto->imagen) }}" 
-                             style="width: 40px; height: 40px; border-radius: 4px; object-fit: cover;">
-                        <div>
-                            <strong>{{ $detalle->producto->nombre }}</strong>
-                            <div style="font-size: 12px; color: #666;">Talla: {{ $detalle->talla }}</div>
+                    <td style="padding-left:0;">
+                        <strong>{{ $detalle->snapshot_nombre_producto }}</strong>
+                        <div style="font-size: 12px; color: #666;">
+                            SKU: {{ $detalle->snapshot_sku }} | Talla: {{ $detalle->snapshot_talla }}
                         </div>
                     </td>
                     <td>{{ $detalle->cantidad }}</td>
                     <td>${{ number_format($detalle->precio_unitario, 2) }}</td>
-                    <td style="text-align: right;">${{ number_format($detalle->cantidad * $detalle->precio_unitario, 2) }}</td>
+                    <td style="text-align: right;">${{ number_format($detalle->total_linea, 2) }}</td>
                 </tr>
                 @endforeach
             </tbody>
         </table>
 
         <div class="total-line">
-            <span>Total Pagado</span>
-            <span>$ {{ number_format($venta->total, 2) }}</span>
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:0.9rem; font-weight:normal;">
+                <span>Subtotal</span><span>$ {{ number_format($venta->total_items, 2) }}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:0.9rem; font-weight:normal;">
+                <span>Envío</span><span>$ {{ number_format($venta->costo_envio, 2) }}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:0.9rem; font-weight:normal;">
+                <span>Impuestos</span><span>$ {{ number_format($venta->impuestos, 2) }}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-top:15px; font-size:1.2rem; font-weight:800; border-top:1px solid #eee; padding-top:10px;">
+                <span>Total Pagado</span><span>$ {{ number_format($venta->gran_total, 2) }}</span>
+            </div>
         </div>
     </div>
 
     <div style="display: flex; flex-direction: column; gap: 20px;">
         <div class="form-section">
             <h3 style="margin-bottom: 20px; font-size: 1.1rem;">Datos del Cliente</h3>
+            @php $cliente = $venta->snapshot_direccion_envio; @endphp
+            
             <div style="margin-bottom: 15px;">
                 <label class="form-label" style="color: #666;">Nombre</label>
-                <div>{{ $venta->cliente_nombre }}</div>
+                <div>{{ $cliente['cliente_nombre'] ?? 'N/A' }}</div>
             </div>
             <div style="margin-bottom: 15px;">
                 <label class="form-label" style="color: #666;">Contacto</label>
-                <div>{{ $venta->cliente_email }}</div>
-                <div>{{ $venta->cliente_telefono }}</div>
+                <div>{{ $cliente['cliente_email'] ?? 'N/A' }}</div>
+                <div>{{ $cliente['cliente_telefono'] ?? 'N/A' }}</div>
             </div>
             <div>
                 <label class="form-label" style="color: #666;">Envío a</label>
-                <div>{{ $venta->cliente_direccion }}</div>
-                <div>{{ $venta->cliente_ciudad }}, {{ $venta->cliente_codigo_postal }}</div>
+                <div>{{ $cliente['cliente_direccion'] ?? '' }}</div>
+                <div>{{ $cliente['cliente_ciudad'] ?? '' }}, {{ $cliente['cliente_codigo_postal'] ?? '' }}</div>
             </div>
         </div>
 

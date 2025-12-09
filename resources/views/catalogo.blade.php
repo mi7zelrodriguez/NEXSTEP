@@ -1,91 +1,84 @@
 @extends('layouts.app')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('css/styles-catalogo.css') }}">
-@endpush
+    @endpush
 
 @section('content')
 <div class="container catalog-section">
 
     @if(request('q'))
-    <div class="search-results-header">
-        <h2 class="section-title">Resultados para: "{{ request('q') }}"</h2>
-        <a href="{{ route('catalogo') }}" class="btn-clear-search">Ver todo el catálogo</a>
-    </div>
+        <div class="search-results-header">
+            <h2 class="section-title">Resultados para: "{{ request('q') }}"</h2>
+            <a href="{{ route('catalogo') }}" class="btn-clear-search">Ver todo el catálogo</a>
+        </div>
     @else
-    <h2 class="section-title">
-        {{ request('cat') ? strtoupper(request('cat')) : 'Nuevos Lanzamientos 🔥' }}
-    </h2>
+        <h2 class="section-title">
+            {{ request('cat') ? strtoupper(request('cat')) : 'Nuevos Lanzamientos 🔥' }}
+        </h2>
     @endif
 
     @if($productos->count() > 0)
 
-    @if(!request('q') && !request('cat'))
-    <div class="marquee-wrapper">
-        <div class="marquee-track">
+        @if(!request('q') && !request('cat'))
+        <div class="marquee-wrapper">
+            <div class="marquee-track">
+                @foreach($productos as $producto)
+                <div class="slider-card product-card">
+                    <div class="card-img-wrapper">
+                        <a href="{{ route('producto.show', $producto->id) }}">
+                            <img src="{{ $producto->imagen_principal }}" class="card-img" alt="{{ $producto->nombre }}">
+                        </a>
+                        <a href="{{ route('producto.show', $producto->id) }}" class="btn-quick-add">+</a>
+                    </div>
+                    <div class="card-info">
+                        <span class="card-cat">{{ $producto->categoria->nombre ?? 'General' }}</span>
+                        <h3 class="card-title">{{ $producto->nombre }}</h3>
+                        <div class="card-price">$ {{ number_format($producto->precio_base, 2) }}</div>
+                    </div>
+                </div>
+                @endforeach
+            </div>
+        </div>
+        <h2 class="section-title" style="margin-top: 80px;">Colección Completa</h2>
+        @endif
+
+        <div class="product-grid">
             @foreach($productos as $producto)
-            <div class="slider-card product-card">
+            <div class="product-card reveal">
                 <div class="card-img-wrapper">
                     <a href="{{ route('producto.show', $producto->id) }}">
-                        <img src="{{ Str::startsWith($producto->imagen, 'http') ? $producto->imagen : asset('img/'.$producto->imagen) }}"
-                            class="card-img"
-                            alt="{{ $producto->nombre }}">
+                        <img src="{{ $producto->imagen_principal }}" class="card-img" alt="{{ $producto->nombre }}">
                     </a>
-                    <form class="form-add-cart" method="POST" action="{{ route('cart.add') }}">
-                        @csrf
-                        <input type="hidden" name="id_producto" value="{{ $producto->id }}">
-                        <button type="submit" class="btn-quick-add">+</button>
-                    </form>
+
+                    <button type="button"
+                        class="btn-wishlist-card {{ in_array($producto->id, $wishlistIds) ? 'active' : '' }}"
+                        onclick="toggleWishlist('{{ $producto->id }}', this)">
+                        ❤
+                    </button>
+
+                    <a href="{{ route('producto.show', $producto->id) }}" class="btn-quick-add">+</a>
                 </div>
+
                 <div class="card-info">
-                    <span class="card-cat">{{ optional($producto->categoria)->nombre ?? 'General' }}</span>
+                    <span class="card-cat">{{ $producto->categoria->nombre ?? 'General' }}</span>
                     <h3 class="card-title">{{ $producto->nombre }}</h3>
-                    <div class="card-price">$ {{ number_format($producto->precio, 2) }}</div>
+                    <div class="card-price">$ {{ number_format($producto->precio_base, 2) }}</div>
                 </div>
             </div>
             @endforeach
         </div>
-    </div>
-    <h2 class="section-title" style="margin-top: 80px;">Colección Completa</h2>
-    @endif
 
-    <div class="product-grid">
-        @foreach($productos as $producto)
-        <div class="product-card reveal">
-            <div class="card-img-wrapper">
-                <a href="{{ route('producto.show', $producto->id) }}">
-                    <img src="{{ Str::startsWith($producto->imagen, 'http') ? $producto->imagen : asset('img/'.$producto->imagen) }}"
-                        class="card-img">
-                </a>
-
-                <button type="button"
-                    class="btn-wishlist-card {{ in_array($producto->id, $wishlistIds) ? 'active' : '' }}"
-                    onclick="toggleWishlist('{{ $producto->id }}', this)">
-                    ❤
-                </button>
-
-                <form class="form-add-cart" method="POST" action="{{ route('cart.add') }}">
-                    @csrf
-                    <input type="hidden" name="id_producto" value="{{ $producto->id }}">
-                    <button type="submit" class="btn-quick-add">+</button>
-                </form>
-            </div>
-
-            <div class="card-info">
-                <span class="card-cat">{{ optional($producto->categoria)->nombre ?? 'General' }}</span>
-                <h3 class="card-title">{{ $producto->nombre }}</h3>
-                <div class="card-price">$ {{ number_format($producto->precio, 2) }}</div>
-            </div>
+        <div style="margin-top: 40px;">
+            {{ $productos->links() }}
         </div>
-        @endforeach
-    </div>
+
     @else
-    <div class="empty-state">
-        <div class="empty-state-icon">🔍</div>
-        <h3 class="empty-state-title">No se encontraron productos</h3>
-        <p class="empty-state-text">Intenta con otro término de búsqueda.</p>
-        <a href="{{ route('catalogo') }}" class="btn-black">Ver catálogo completo</a>
-    </div>
+        <div class="empty-state">
+            <div class="empty-state-icon">🔍</div>
+            <h3 class="empty-state-title">No se encontraron productos</h3>
+            <p class="empty-state-text">Intenta con otro término de búsqueda.</p>
+            <a href="{{ route('catalogo') }}" class="btn-black">Ver catálogo completo</a>
+        </div>
     @endif
 
 </div>

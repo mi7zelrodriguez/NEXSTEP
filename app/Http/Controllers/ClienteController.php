@@ -2,57 +2,56 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Repositories\Contracts\PedidoRepositoryInterface;
+use App\Models\ListaDeseo;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Venta;
-use App\Models\Wishlist;
+use Illuminate\Http\Request;
 
 class ClienteController extends Controller
 {
+    protected $pedidoRepo;
+
+    public function __construct(PedidoRepositoryInterface $pedidoRepo)
+    {
+        $this->pedidoRepo = $pedidoRepo;
+    }
+
     public function dashboard()
     {
-        $user = Auth::user();
+        $usuario = Auth::user();
+        // Usamos el repo para traer los últimos 3
+        $ultimosPedidos = $this->pedidoRepo->obtenerPorUsuario($usuario->id)->take(3);
         
-        // Últimos 3 pedidos
-        $ultimosPedidos = Venta::where('user_id', $user->id)
-                                ->latest()
-                                ->take(3)
-                                ->get();
-
-        return view('cliente.dashboard', compact('user', 'ultimosPedidos'));
+        return view('cliente.dashboard', compact('usuario', 'ultimosPedidos'));
     }
 
     public function pedidos()
     {
-        $pedidos = Venta::where('user_id', Auth::id())
-                        ->latest()
-                        ->paginate(10);
-                        
+        $pedidos = $this->pedidoRepo->obtenerPorUsuario(Auth::id()); // Debería paginar en el repo idealmente
         return view('cliente.pedidos', compact('pedidos'));
     }
 
     public function wishlist()
     {
-        $wishlist = Wishlist::where('user_id', Auth::id())
-                            ->with('producto')
+        $wishlist = ListaDeseo::where('usuario_id', Auth::id())
+                            ->with('producto.imagenes') // Cargar imágenes para la vista
                             ->get();
-                            
         return view('cliente.wishlist', compact('wishlist'));
     }
 
     public function toggleWishlist(Request $request)
     {
         $productoId = $request->id;
-        $userId = Auth::id();
+        $usuarioId = Auth::id();
 
-        $exists = Wishlist::where('user_id', $userId)->where('producto_id', $productoId)->first();
+        $item = ListaDeseo::where('usuario_id', $usuarioId)->where('producto_id', $productoId)->first();
 
-        if ($exists) {
-            $exists->delete();
+        if ($item) {
+            $item->delete();
             $status = 'removed';
             $msg = 'Eliminado de favoritos';
         } else {
-            Wishlist::create(['user_id' => $userId, 'producto_id' => $productoId]);
+            ListaDeseo::create(['usuario_id' => $usuarioId, 'producto_id' => $productoId]);
             $status = 'added';
             $msg = 'Guardado en favoritos';
         }

@@ -1,11 +1,137 @@
+/* Importamos Tailwind (si lo usas) */
 @import 'tailwindcss';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
+/* Importamos TUS estilos originales (que moviste a resources/css/) */
+@import './estilos.css';        /* Tu CSS base */
+@import './styles-admin.css';   /* Estilos del panel admin */
+@import './styles-auth.css';    /* Login y Registro */
+@import './styles-checkout.css';/* Checkout */
+@import './styles-cliente.css'; /* Dashboard cliente */
+@import './styles-home.css';    /* Landing page */
+@import './styles-soporte.css'; /* FAQ y soporte */
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+/* =================================================================
+   PARCHES CRÍTICOS DE ESTRUCTURA (AGREGAR AL FINAL DE app.css)
+   ================================================================= */
+
+/* 1. Forzar Footer Abajo */
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    margin: 0;
+}
+
+#mainContent {
+    flex: 1; /* Esto empuja el footer hacia abajo */
+    width: 100%;
+}
+
+/* 2. Arreglar Visibilidad del Header/Logo */
+.site-header {
+    background-color: rgba(255, 255, 255, 0.95); /* Fondo blanco por defecto para que se vea */
+    color: #000; /* Texto negro por defecto */
+}
+
+.brand, .nav-link, .cart-trigger {
+    color: #000 !important; /* Forzar color negro */
+}
+
+/* 3. Arreglar Imágenes del Catálogo (Si no se ven es por falta de altura) */
+.card-img-wrapper {
+    width: 100%;
+    height: 300px; /* Altura fija obligatoria */
+    overflow: hidden;
+    position: relative;
+}
+
+.card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* =========================================
+   CORRECCIONES VISUALES FINALES
+   ========================================= */
+
+/* 1. Forzar altura del Slider (Evita superposición) */
+.hero-slider {
+    position: relative;
+    width: 100%;
+    height: 100vh; /* Ocupa toda la pantalla */
+    min-height: 600px;
+    overflow: hidden;
+    display: block; /* Asegura que sea un bloque sólido */
+}
+
+.slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1s ease-in-out;
+    z-index: 1;
+}
+
+.slide.active {
+    opacity: 1;
+    z-index: 2;
+}
+
+.slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Evita que la imagen se estire feo */
+}
+
+/* 2. Arreglar superposición del contenido */
+.hero-content {
+    z-index: 10; /* Asegura que el texto esté encima de la imagen */
+}
+
+/* 3. Logo en Header */
+.logo-image {
+    max-height: 40px; /* Tamaño controlado */
+    width: auto;
+    display: block;
+}
+
+/* =========================================
+   PARCHE VISUAL: CATÁLOGO Y GRID
+   ========================================= */
+
+/* 1. Forzar visibilidad de items del grid */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 30px;
+    width: 100%;
+    min-height: 500px; /* Altura mínima para que ocupe espacio */
+    margin-top: 40px;
+}
+
+/* 2. Asegurar que las tarjetas sean visibles aunque falle la animación */
+.product-card {
+    opacity: 1 !important; /* Forzamos visibilidad */
+    transform: translateY(0) !important;
+    background: white;
+    border: 1px solid #eee; /* Borde sutil para que se noten */
+}
+
+/* 3. Asegurar altura de las imágenes en el grid */
+.product-card .card-img-wrapper {
+    height: 300px;
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    background-color: #f4f4f4; /* Fondo gris por si la imagen carga lento */
+}
+
+.product-card .card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Evita que se estiren */
 }

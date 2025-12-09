@@ -5,7 +5,7 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Wishlist;
+use App\Models\ListaDeseo; // <--- Cambio importante: Modelo nuevo
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -16,15 +16,15 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Compartir la variable $wishlistIds con TODAS las vistas
+        // Compartir $wishlistIds con todas las vistas (header, catálogo, etc.)
         View::composer('*', function ($view) {
             $wishlistIds = [];
             
             if (Auth::check()) {
-                // Obtenemos solo los IDs de los productos en wishlist
-                $wishlistIds = Wishlist::where('user_id', Auth::id())
-                                       ->pluck('producto_id')
-                                       ->toArray();
+                // Usamos el modelo en español y las columnas correctas
+                $wishlistIds = ListaDeseo::where('usuario_id', Auth::id())
+                                         ->pluck('producto_id') // La columna en BD es 'producto_id'
+                                         ->toArray();
             }
             
             $view->with('wishlistIds', $wishlistIds);

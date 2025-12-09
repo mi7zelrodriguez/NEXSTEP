@@ -2,113 +2,97 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Venta;
-use App\Models\DetalleVenta;
-use App\Models\MetodoPago;
-use App\Models\Producto;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
+use App\Http\Controllers\Controller;
+use App\Services\CarritoService;
+use App\Services\CalculadoraPreciosService;
+use App\Services\CheckoutService;
+use App\Http\Requests\ProcesarCheckoutRequest;
+use App\Models\MetodoPago; // Solo para listar en la vista
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Session;
+use Exception;
 
 class CheckoutController extends Controller
 {
+    protected $carritoService;
+    protected $calculadora;
+    protected $checkoutService;
+
+    public function __construct(
+        CarritoService $carritoService,
+        CalculadoraPreciosService $calculadora,
+        CheckoutService $checkoutService
+    ) {
+        $this->carritoService = $carritoService;
+        $this->calculadora = $calculadora;
+        $this->checkoutService = $checkoutService;
+    }
+
     public function index()
     {
-        $cart = session()->get('cart');
-        if(!$cart || count($cart) == 0) {
+        // 1. Obtener datos limpios (DTO) para la vista
+        // Esto asegura que el carrito exista en BD gracias al servicio
+        $carritoDTO = $this->carritoService->obtenerCarritoActual(Auth::id());
+
+        if (count($carritoDTO->items) === 0) {
             return redirect()->route('catalogo')->with('error', 'Tu carrito está vacío');
         }
 
-        // Calculamos totales para mostrarlos en la vista
-        $subtotal = 0;
-        foreach($cart as $item) {
-            $subtotal += $item['precio'] * $item['cantidad'];
-        }
-        
-        $envio = $subtotal >= 100 ? 0 : 10;
-        $total = $subtotal + $envio;
+        // 2. Obtener el MODELO real para la calculadora
+        // CORRECCIÓN CRÍTICA: Buscar por Usuario O por Token
+        $query = \App\Models\Carrito::query();
 
-        return view('checkout', compact('cart', 'subtotal', 'envio', 'total'));
+        if (Auth::check()) {
+            // Si está logueado, buscamos su carrito
+            $query->where('usuario_id', Auth::id());
+        } else {
+            // Si es invitado, buscamos por el token
+            $token = Session::get('carrito_token');
+            $query->where('token_sesion', $token);
+        }
+
+        $carritoModelo = $query->first();
+
+        // Doble seguridad: Si por alguna razón extraña sigue siendo null (ej: borrado manual de BD)
+        if (!$carritoModelo) {
+            return redirect()->route('catalogo')->with('error', 'Error de sesión de carrito. Intenta añadir los productos nuevamente.');
+        }
+
+        // 3. Calcular Totales
+        $totales = $this->calculadora->calcularTotales($carritoModelo);
+        $metodosPago = MetodoPago::where('esta_activo', true)->get();
+
+        return view('checkout', compact('carritoDTO', 'totales', 'metodosPago'));
     }
 
-    public function process(Request $request)
+    public function process(ProcesarCheckoutRequest $request)
     {
-        // 1. Validación de datos
-        $request->validate([
-            'nombre' => 'required|string|max:100',
-            'email' => 'required|email',
-            'telefono' => 'required',
-            'direccion' => 'required',
-            'ciudad' => 'required',
-            'pago_id' => 'required|exists:metodos_pago,id'
-        ]);
-
-        $cart = session()->get('cart');
-        if(!$cart) return redirect()->route('home');
-
-        // Calcular totales
-        $subtotal = 0;
-        foreach($cart as $item) {
-            $subtotal += $item['precio'] * $item['cantidad'];
-        }
-        $envio = $subtotal >= 100 ? 0 : 10;
-        $total = $subtotal + $envio;
-
         try {
-            DB::beginTransaction();
+            $tokenSesion = Session::get('carrito_token');
 
-            // 2. Crear Venta (Cabecera)
-            $venta = Venta::create([
-                'numero_pedido' => 'NXT-' . date('Y') . '-' . Str::upper(Str::random(6)),
-                'user_id' => Auth::id(),
-                'cliente_nombre' => $request->nombre,
-                'cliente_email' => $request->email,
-                'cliente_telefono' => $request->telefono,
-                'cliente_direccion' => $request->direccion,
-                'cliente_ciudad' => $request->ciudad,
-                'cliente_codigo_postal' => $request->codigo_postal,
-                'metodo_pago_id' => $request->pago_id,
-                'subtotal' => $subtotal,
-                'envio' => $envio,
-                'total' => $total,
-                'estado' => 'pendiente'
-            ]);
+            // El Servicio hace todo el trabajo sucio (DB, Stock, Validación compleja)
+            $pedido = $this->checkoutService->procesarPedido(
+                $request->validated(), // Pasamos solo datos validados y seguros
+                $tokenSesion,
+                Auth::id(),
+                $request->codigo_cupon
+            );
 
-            // 3. Crear Detalles y Actualizar Stock
-            foreach($cart as $item) {
-                DetalleVenta::create([
-                    'venta_id' => $venta->id,
-                    'producto_id' => $item['id'],
-                    'cantidad' => $item['cantidad'],
-                    'precio_unitario' => $item['precio'],
-                    'talla' => $item['talla']
-                ]);
-
-                // Descontar Stock
-                $prod = Producto::find($item['id']);
-                if($prod) {
-                    $prod->decrement('stock', $item['cantidad']);
-                }
-            }
-
-            DB::commit();
-
-            // Vaciar carrito
-            session()->forget('cart');
-            session()->forget('cart_count');
-
-            return redirect()->route('checkout.success', ['orden' => $venta->numero_pedido]);
-
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return back()->with('error', 'Error al procesar el pedido: ' . $e->getMessage());
+            // Éxito: Redirigir a la página de confirmación
+            return redirect()->route('checkout.success', ['orden' => $pedido->numero_pedido]);
+        } catch (Exception $e) {
+            // Error de Negocio (Stock agotado, etc.)
+            return back()->with('error', 'Error al procesar: ' . $e->getMessage())->withInput();
         }
     }
 
     public function success($orden)
     {
-        $venta = Venta::where('numero_pedido', $orden)->with('detalles.producto')->firstOrFail();
-        return view('confirmacion', compact('venta'));
+        // Usamos el repositorio (o Eloquent directo para lectura simple)
+        $pedido = \App\Models\Pedido::with(['detalles', 'usuario'])
+            ->where('numero_pedido', $orden)
+            ->firstOrFail();
+
+        return view('confirmacion', compact('pedido'));
     }
 }

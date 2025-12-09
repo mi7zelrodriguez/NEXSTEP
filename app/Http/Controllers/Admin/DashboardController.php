@@ -3,21 +3,22 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Venta;
+use App\Models\Pedido;
 use App\Models\Producto;
-use App\Models\User;
+use App\Models\VarianteProducto;
 
 class DashboardController extends Controller
 {
     public function index()
     {
-        // Métricas para los cuadros de resumen
-        $totalVentas = Venta::sum('total');
-        $pedidosPendientes = Venta::where('estado', 'pendiente')->count();
-        $stockCritico = Producto::where('stock', '<', 10)->count();
+        // Métricas rápidas
+        $totalVentas = Pedido::where('estado_pago', 'pagado')->sum('gran_total');
+        $pedidosPendientes = Pedido::where('estado', 'pendiente')->count();
         
-        // Últimos 5 pedidos
-        $ultimosPedidos = Venta::latest()->take(5)->with('metodoPago')->get();
+        // Stock crítico usando la tabla de variantes
+        $stockCritico = VarianteProducto::where('stock_cantidad', '<', 5)->count();
+        
+        $ultimosPedidos = Pedido::with('usuario')->latest()->take(5)->get();
 
         return view('admin.dashboard', compact('totalVentas', 'pedidosPendientes', 'stockCritico', 'ultimosPedidos'));
     }

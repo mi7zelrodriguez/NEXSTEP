@@ -1,52 +1,53 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    
     <title>NEXSTEP | Official Store</title>
 
-    <link rel="stylesheet" href="{{ asset('css/estilos.css') }}">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @stack('styles')
 </head>
 
 <body class="page-{{ Route::currentRouteName() }}">
-    <main id="mainContent">
+    
+    <header class="site-header">
+        <div class="header-inner">
+            <a href="{{ route('home') }}" class="brand">
+                NEXSTEP
+            </a>
 
-        <header class="site-header">
-            <div class="header-inner">
-                <a href="{{ route('home') }}" class="brand-logo">
-                    <img src="{{ asset('img/logo.png') }}" alt="NEXSTEP Logo" class="logo-image">
-                    <span class="logo-fallback">NEX<span style="color:#777">STEP</span></span>
-                </a>
+            <nav class="nav-menu">
+                <a href="{{ route('home') }}" class="nav-link">Inicio</a>
+                <a href="{{ route('catalogo') }}" class="nav-link">Colección</a>
+                <a href="{{ route('soporte') }}" class="nav-link">Soporte</a>
+            </nav>
 
-                <nav class="nav-menu">
-                    <a href="{{ route('home') }}" class="nav-link">Inicio</a>
-                    <a href="{{ route('catalogo') }}" class="nav-link">Colección</a>
-                    <a href="{{ route('soporte') }}" class="nav-link">Soporte</a>
+            <div class="nav-actions">
+                <div class="search-wrapper">
+                    <form action="{{ route('catalogo') }}" method="GET" class="search-form">
+                        <input type="text" name="q" placeholder="Buscar..." class="search-input" value="{{ request('q') }}">
+                        <button type="submit">🔍</button>
+                    </form>
+                </div>
 
-                    @auth
-                    @endauth
-                </nav>
-
-                <div class="nav-actions">
-
-                    @guest
-                    <a href="{{ route('login') }}" class="nav-link" style="font-size:13px; margin-right:15px; font-weight: 700;">LOGIN</a>
-                    @else
+                @guest
+                    <a href="{{ route('login') }}" class="nav-link" style="font-size:13px; font-weight: 700; margin-right: 15px;">LOGIN</a>
+                @else
                     <div class="user-menu-container">
                         <a href="{{ route('cliente.dashboard') }}" class="user-menu-trigger">
-                            HOLA, {{ strtoupper(explode(' ', Auth::user()->name)[0]) }} <span class="arrow-down">▾</span>
+                            HOLA, {{ strtoupper(explode(' ', Auth::user()->nombre)[0]) }} <span class="arrow-down">▾</span>
                         </a>
 
                         <div class="user-dropdown-menu">
-                            @if(Auth::user()->es_admin)
-                            <a href="{{ route('admin.dashboard') }}" class="dropdown-item admin-item">
-                                <span class="icon">👑</span> Panel Admin
-                            </a>
-                            <div class="dropdown-divider"></div>
+                            @if(Auth::user()->esAdmin())
+                                <a href="{{ route('admin.dashboard') }}" class="dropdown-item admin-item">
+                                    <span class="icon">👑</span> Panel Admin
+                                </a>
+                                <div class="dropdown-divider"></div>
                             @endif
 
                             <a href="{{ route('cliente.dashboard') }}" class="dropdown-item">
@@ -69,33 +70,33 @@
                             </form>
                         </div>
                     </div>
-                    @endguest
+                @endguest
 
-                    <div class="search-wrapper">
-                        <form action="{{ route('catalogo') }}" method="GET" class="search-form">
-                            <input type="text" name="q" placeholder="Buscar..." class="search-input">
-                            <button type="submit">🔍</button>
-                        </form>
+                <div class="cart-trigger" id="cartTrigger">
+                    <div class="cart-btn-wrap">
+                        <svg class="cart-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <path d="M16 10a4 4 0 0 1-8 0"></path>
+                        </svg>
+                        <span class="cart-count cart-count-number">
+                            @php
+                                // Obtener conteo desde el servicio (o sesión temporalmente)
+                                // Idealmente esto se inyecta via View Composer, pero sesión es fallback seguro
+                                echo session('cart_count', 0); 
+                            @endphp
+                        </span>
                     </div>
-
-                    <div class="cart-trigger" id="cartTrigger">
-                        <div class="cart-btn-wrap">
-                            <svg class="cart-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-                                <line x1="3" y1="6" x2="21" y2="6"></line>
-                                <path d="M16 10a4 4 0 0 1-8 0"></path>
-                            </svg>
-                            <span class="cart-count cart-count-number">{{ session('cart_count', 0) }}</span>
-                        </div>
-                        <span>CARRITO</span>
-                    </div>
+                    <span>CARRITO</span>
                 </div>
-        </header>
+            </div>
+        </div>
+    </header>
 
-        @include('partials.cart-drawer')
+    @include('partials.cart-drawer')
 
+    <main id="mainContent">
         @yield('content')
-
     </main>
 
     <footer style="background: #111; color: #fff; padding: 60px 0; margin-top: 60px;">
@@ -104,25 +105,25 @@
                 <div>
                     <h4 style="margin-bottom:20px; text-transform:uppercase; letter-spacing:1px;">Ayuda</h4>
                     <ul style="line-height:2; color:#999; font-size:14px;">
-                        <li>Envíos y Entregas</li>
-                        <li>Devoluciones</li>
-                        <li>Opciones de Pago</li>
+                        <li><a href="#">Envíos y Entregas</a></li>
+                        <li><a href="#">Devoluciones</a></li>
+                        <li><a href="#">Opciones de Pago</a></li>
                     </ul>
                 </div>
                 <div>
                     <h4 style="margin-bottom:20px; text-transform:uppercase; letter-spacing:1px;">Empresa</h4>
                     <ul style="line-height:2; color:#999; font-size:14px;">
-                        <li>Noticias</li>
-                        <li>Carreras</li>
-                        <li>Inversores</li>
+                        <li><a href="#">Noticias</a></li>
+                        <li><a href="#">Carreras</a></li>
+                        <li><a href="#">Inversores</a></li>
                     </ul>
                 </div>
                 <div>
                     <h4 style="margin-bottom:20px; text-transform:uppercase; letter-spacing:1px;">Social</h4>
                     <ul style="line-height:2; color:#999; font-size:14px;">
-                        <li>Instagram</li>
-                        <li>Twitter</li>
-                        <li>Facebook</li>
+                        <li><a href="#">Instagram</a></li>
+                        <li><a href="#">Twitter</a></li>
+                        <li><a href="#">Facebook</a></li>
                     </ul>
                 </div>
             </div>
@@ -132,9 +133,13 @@
         </div>
     </footer>
 
-    <script src="{{ asset('js/app.js') }}"></script>
-    <script src="{{ asset('js/soporte.js') }}"></script>
+    @if(session('success'))
+        <input type="hidden" id="flash-success" value="{{ session('success') }}">
+    @endif
+    @if(session('error'))
+        <input type="hidden" id="flash-error" value="{{ session('error') }}">
+    @endif
+
     @stack('scripts')
 </body>
-
 </html>

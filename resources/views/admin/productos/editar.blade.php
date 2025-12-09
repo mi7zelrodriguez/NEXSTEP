@@ -10,11 +10,12 @@
 
 <form action="{{ route('admin.productos.update', $producto->id) }}" method="POST" enctype="multipart/form-data" class="form-grid">
     @csrf
-    @method('PUT') <div class="form-section">
+    @method('PUT')
+    
+    <div class="form-section">
         <div class="form-group">
             <label class="form-label">Nombre del Producto</label>
-            <input type="text" name="nombre" class="form-control" required 
-                   value="{{ old('nombre', $producto->nombre) }}">
+            <input type="text" name="nombre" class="form-control" required value="{{ old('nombre', $producto->nombre) }}">
         </div>
 
         <div class="form-group">
@@ -24,14 +25,12 @@
 
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
             <div class="form-group">
-                <label class="form-label">Precio ($)</label>
-                <input type="number" step="0.01" name="precio" class="form-control" required 
-                       value="{{ old('precio', $producto->precio) }}">
+                <label class="form-label">Precio Base ($)</label>
+                <input type="number" step="0.01" name="precio_base" class="form-control" required value="{{ old('precio_base', $producto->precio_base) }}">
             </div>
             <div class="form-group">
-                <label class="form-label">Stock Actual</label>
-                <input type="number" name="stock" class="form-control" required 
-                       value="{{ old('stock', $producto->stock) }}">
+                <label class="form-label">Stock (Variante Principal)</label>
+                <input type="number" name="stock_inicial" class="form-control" required value="{{ $stockActual }}">
             </div>
         </div>
     </div>
@@ -49,12 +48,20 @@
         </div>
 
         <div class="form-group">
+            <label class="form-label">Marca</label>
+            <select name="marca_id" class="form-control" required>
+                @foreach($marcas as $marca)
+                    <option value="{{ $marca->id }}" {{ $producto->marca_id == $marca->id ? 'selected' : '' }}>
+                        {{ $marca->nombre }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="form-group">
             <label class="form-label">Imagen Actual</label>
             <div class="image-preview-box" style="height: 150px; margin-bottom: 10px;">
-                @php
-                    $imgUrl = Str::startsWith($producto->imagen, 'http') ? $producto->imagen : asset('img/'.$producto->imagen);
-                @endphp
-                <img src="{{ $imgUrl }}" alt="Actual">
+                <img src="{{ $producto->imagen_principal }}" alt="Actual">
             </div>
             <label class="form-label">Cambiar Imagen (Opcional)</label>
             <input type="file" name="imagen" class="form-control" accept="image/*">
@@ -62,9 +69,9 @@
 
         <div class="form-group">
             <label class="form-label">Estado</label>
-            <select name="activo" class="form-control">
-                <option value="1" {{ $producto->activo == 1 ? 'selected' : '' }}>Publicado (Visible)</option>
-                <option value="0" {{ $producto->activo == 0 ? 'selected' : '' }}>Borrador (Oculto)</option>
+            <select name="esta_activo" class="form-control">
+                <option value="1" {{ $producto->esta_activo ? 'selected' : '' }}>Publicado</option>
+                <option value="0" {{ !$producto->esta_activo ? 'selected' : '' }}>Borrador</option>
             </select>
         </div>
 

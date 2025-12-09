@@ -17,8 +17,11 @@
 /public/hot
 /public/storage
 /storage/*.key
+/storage/oauth-private.key
+/storage/oauth-public.key
 /storage/pail
 /vendor
 Homestead.json
 Homestead.yaml
 Thumbs.db
+CONTEXTO_LARAVEL.txt
