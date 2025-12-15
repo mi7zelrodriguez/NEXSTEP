@@ -36,12 +36,15 @@ class VentaAdminController extends Controller
         ]);
 
         $pedido = Pedido::findOrFail($id);
+
+        /** @var \App\Models\Usuario $user */
+        $user = Auth::user();
         
         // Usamos el repositorio para asegurar que se guarde el historial
         $this->pedidoRepo->actualizarEstado(
-            $pedido, 
-            $request->estado, 
-            "Cambio manual por administrador: " . Auth::user()->nombre
+            $pedido,
+            $request->estado,
+            "Cambio manual por administrador: " . $user->nombre
         );
 
         return back()->with('success', 'Estado del pedido actualizado correctamente.');

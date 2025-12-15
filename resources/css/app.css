@@ -3,15 +3,15 @@
 
 /* Importamos TUS estilos originales (que moviste a resources/css/) */
 @import './estilos.css';        /* Tu CSS base */
+@import './styles-home.css';    /* Landing page */
 @import './styles-admin.css';   /* Estilos del panel admin */
 @import './styles-auth.css';    /* Login y Registro */
 @import './styles-checkout.css';/* Checkout */
 @import './styles-cliente.css'; /* Dashboard cliente */
-@import './styles-home.css';    /* Landing page */
 @import './styles-soporte.css'; /* FAQ y soporte */
 
 /* =================================================================
-   PARCHES CRÍTICOS DE ESTRUCTURA (AGREGAR AL FINAL DE app.css)
+   PARCHES CRÍTICOS DE ESTRUCTURA
    ================================================================= */
 
 /* 1. Forzar Footer Abajo */
@@ -20,27 +20,29 @@ body {
     flex-direction: column;
     min-height: 100vh;
     margin: 0;
+    padding: 0;
+    overflow-x: hidden;
 }
 
 #mainContent {
-    flex: 1; /* Esto empuja el footer hacia abajo */
+    flex: 1;
     width: 100%;
 }
 
 /* 2. Arreglar Visibilidad del Header/Logo */
 .site-header {
-    background-color: rgba(255, 255, 255, 0.95); /* Fondo blanco por defecto para que se vea */
-    color: #000; /* Texto negro por defecto */
+    background-color: rgba(255, 255, 255, 0.95);
+    color: #000;
 }
 
 .brand, .nav-link, .cart-trigger {
-    color: #000 !important; /* Forzar color negro */
+    color: #000 !important;
 }
 
-/* 3. Arreglar Imágenes del Catálogo (Si no se ven es por falta de altura) */
+/* 3. Arreglar Imágenes del Catálogo */
 .card-img-wrapper {
     width: 100%;
-    height: 300px; /* Altura fija obligatoria */
+    height: 300px;
     overflow: hidden;
     position: relative;
 }
@@ -51,50 +53,9 @@ body {
     object-fit: cover;
 }
 
-/* =========================================
-   CORRECCIONES VISUALES FINALES
-   ========================================= */
-
-/* 1. Forzar altura del Slider (Evita superposición) */
-.hero-slider {
-    position: relative;
-    width: 100%;
-    height: 100vh; /* Ocupa toda la pantalla */
-    min-height: 600px;
-    overflow: hidden;
-    display: block; /* Asegura que sea un bloque sólido */
-}
-
-.slide {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    transition: opacity 1s ease-in-out;
-    z-index: 1;
-}
-
-.slide.active {
-    opacity: 1;
-    z-index: 2;
-}
-
-.slide img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover; /* Evita que la imagen se estire feo */
-}
-
-/* 2. Arreglar superposición del contenido */
-.hero-content {
-    z-index: 10; /* Asegura que el texto esté encima de la imagen */
-}
-
-/* 3. Logo en Header */
+/* 4. Logo en Header */
 .logo-image {
-    max-height: 40px; /* Tamaño controlado */
+    max-height: 40px;
     width: auto;
     display: block;
 }
@@ -103,35 +64,171 @@ body {
    PARCHE VISUAL: CATÁLOGO Y GRID
    ========================================= */
 
-/* 1. Forzar visibilidad de items del grid */
 .product-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 30px;
     width: 100%;
-    min-height: 500px; /* Altura mínima para que ocupe espacio */
+    min-height: 500px;
     margin-top: 40px;
 }
 
-/* 2. Asegurar que las tarjetas sean visibles aunque falle la animación */
 .product-card {
-    opacity: 1 !important; /* Forzamos visibilidad */
+    opacity: 1 !important;
     transform: translateY(0) !important;
     background: white;
-    border: 1px solid #eee; /* Borde sutil para que se noten */
+    border: 1px solid #eee;
 }
 
-/* 3. Asegurar altura de las imágenes en el grid */
 .product-card .card-img-wrapper {
     height: 300px;
     width: 100%;
     overflow: hidden;
     position: relative;
-    background-color: #f4f4f4; /* Fondo gris por si la imagen carga lento */
+    background-color: #f4f4f4;
 }
 
 .product-card .card-img {
     width: 100%;
     height: 100%;
-    object-fit: cover; /* Evita que se estiren */
+    object-fit: cover;
+}
+
+/* =========================================
+   SCROLLBAR PERSONALIZADA
+   ========================================= */
+
+::-webkit-scrollbar {
+    width: 0px; /* Ancho 0 = invisible */
+    background-color: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: transparent;
+}
+
+/* Para Firefox */
+* {
+    scrollbar-width: none;
+}
+
+/* ===================================================================
+   OCULTAR HEADER EN HOME (SOLO EN LA PÁGINA HOME)
+   =================================================================== */
+
+.page-home .site-header {
+    display: none !important;
+}
+
+/* Asegurar que el hero section ocupe toda la pantalla sin header */
+.page-home .hero-section {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}
+
+/* ===================================================================
+   CORRECCIÓN: BOTÓN BLANCO CON TEXTO NEGRO
+   =================================================================== */
+
+.hero-section .btn-hero-primary {
+    background: #fff !important;
+    color: #000 !important;
+    border: 2px solid #fff !important;
+}
+
+.hero-section .btn-hero-primary:hover {
+    background: #000 !important;
+    color: #fff !important;
+}
+
+/* Asegurar que el SVG del botón también cambie de color */
+.hero-section .btn-hero-primary svg {
+    color: #000 !important;
+}
+
+.hero-section .btn-hero-primary:hover svg {
+    color: #fff !important;
+}
+
+/* ===================================================================
+   ASEGURAR VISIBILIDAD DEL CONTENIDO DEL HERO
+   =================================================================== */
+
+.hero-section .hero-content-wrapper {
+    z-index: 100 !important;
+}
+
+.hero-section .hero-bg {
+    z-index: 1 !important;
+}
+
+.hero-section .hero-overlay {
+    z-index: 2 !important;
+}
+
+/* ===================================================================
+   ASEGURAR QUE LOS CONTROLES SEAN VISIBLES
+   =================================================================== */
+
+.hero-section .hero-controls {
+    z-index: 200 !important;
+    position: absolute !important;
+    bottom: 60px !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+.hero-section .hero-nav,
+.hero-section .indicator {
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* ===================================================================
+   RESPONSIVE: AJUSTES PARA MÓVILES
+   =================================================================== */
+
+@media (max-width: 768px) {
+    .hero-section .hero-title {
+        font-size: clamp(2.5rem, 12vw, 4rem) !important;
+    }
+    
+    .hero-section .hero-controls {
+        bottom: 20px !important;
+    }
+}
+
+/* ===================================================================
+   PARCHE DEFINITIVO PARA HERO SECTION - FORZAR VISIBILIDAD
+   =================================================================== */
+
+.hero-section * {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.hero-section .hero-content,
+.hero-section .hero-label,
+.hero-section .hero-title,
+.hero-section .hero-description,
+.hero-section .hero-actions,
+.hero-section .btn-hero {
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: white !important;
+    z-index: 9999 !important;
+    position: relative !important;
+}
+
+.hero-section .hero-slide.active .hero-label,
+.hero-section .hero-slide.active .hero-title,
+.hero-section .hero-slide.active .hero-description,
+.hero-section .hero-slide.active .hero-actions {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+}
+
+/* Forzar que el texto sea visible */
+.hero-section .hero-content * {
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5) !important;
 }

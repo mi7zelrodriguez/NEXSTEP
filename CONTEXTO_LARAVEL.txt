@@ -123,6 +123,14 @@ RAIZ
 |   __ robots.txt
 |__ resources
 |   |__ css
+|   |   |__ components
+|   |   |   __ product-card.css
+|   |   |__ home
+|   |   |   |__ featured.css
+|   |   |   |__ hero.css
+|   |   |   __ sections.css
+|   |   |__ utilities
+|   |   |   __ animations.css
 |   |   |__ app.css
 |   |   |__ estilos.css
 |   |   |__ styles-admin.css
@@ -135,6 +143,13 @@ RAIZ
 |   |   |__ Core
 |   |   |   __ Toast.js
 |   |   |__ Modules
+|   |   |   |__ home
+|   |   |   |   |__ CounterAnimations.js
+|   |   |   |   |__ HeroSlider.js
+|   |   |   |   |__ NewsletterForm.js
+|   |   |   |   |__ ParallaxEffects.js
+|   |   |   |   |__ ScrollReveal.js
+|   |   |   |   __ TestimonialsSlider.js
 |   |   |   |__ Cart.js
 |   |   |   |__ Checkout.js
 |   |   |   |__ Home.js
@@ -160,6 +175,18 @@ RAIZ
 |       |   |__ layout.blade.php
 |       |   |__ pedidos.blade.php
 |       |   __ wishlist.blade.php
+|       |__ components
+|       |   |__ home
+|       |   |   |__ brand-story.blade.php
+|       |   |   |__ category-showcase.blade.php
+|       |   |   |__ featured-products.blade.php
+|       |   |   |__ hero-section.blade.php
+|       |   |   |__ instagram-feed.blade.php
+|       |   |   |__ newsletter.blade.php
+|       |   |   __ testimonials.blade.php
+|       |   __ ui
+|       |       |__ product-card.blade.php
+|       |       __ section-header.blade.php
 |       |__ layouts
 |       |   |__ admin.blade.php
 |       |   __ app.blade.php
@@ -687,15 +714,22 @@ ARCHIVO: \vite.config.js
 ```js
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
-import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js'],
+            input: [
+                'resources/css/app.css',
+                'resources/css/home/hero.css',
+                'resources/css/home/featured.css',
+                'resources/css/home/sections.css',
+                'resources/css/components/product-card.css',
+                'resources/css/utilities/animations.css',
+                'resources/js/app.js',
+                'resources/js/Modules/Home.js',
+            ],
             refresh: true,
         }),
-        tailwindcss(),
     ],
 });
 ```
@@ -6999,15 +7033,15 @@ ARCHIVO: \resources\css\app.css
 
 /* Importamos TUS estilos originales (que moviste a resources/css/) */
 @import './estilos.css';        /* Tu CSS base */
+@import './styles-home.css';    /* Landing page */
 @import './styles-admin.css';   /* Estilos del panel admin */
 @import './styles-auth.css';    /* Login y Registro */
 @import './styles-checkout.css';/* Checkout */
 @import './styles-cliente.css'; /* Dashboard cliente */
-@import './styles-home.css';    /* Landing page */
 @import './styles-soporte.css'; /* FAQ y soporte */
 
 /* =================================================================
-   PARCHES CRÍTICOS DE ESTRUCTURA (AGREGAR AL FINAL DE app.css)
+   PARCHES CRÍTICOS DE ESTRUCTURA
    ================================================================= */
 
 /* 1. Forzar Footer Abajo */
@@ -7016,27 +7050,29 @@ body {
     flex-direction: column;
     min-height: 100vh;
     margin: 0;
+    padding: 0;
+    overflow-x: hidden;
 }
 
 #mainContent {
-    flex: 1; /* Esto empuja el footer hacia abajo */
+    flex: 1;
     width: 100%;
 }
 
 /* 2. Arreglar Visibilidad del Header/Logo */
 .site-header {
-    background-color: rgba(255, 255, 255, 0.95); /* Fondo blanco por defecto para que se vea */
-    color: #000; /* Texto negro por defecto */
+    background-color: rgba(255, 255, 255, 0.95);
+    color: #000;
 }
 
 .brand, .nav-link, .cart-trigger {
-    color: #000 !important; /* Forzar color negro */
+    color: #000 !important;
 }
 
-/* 3. Arreglar Imágenes del Catálogo (Si no se ven es por falta de altura) */
+/* 3. Arreglar Imágenes del Catálogo */
 .card-img-wrapper {
     width: 100%;
-    height: 300px; /* Altura fija obligatoria */
+    height: 300px;
     overflow: hidden;
     position: relative;
 }
@@ -7047,50 +7083,9 @@ body {
     object-fit: cover;
 }
 
-/* =========================================
-   CORRECCIONES VISUALES FINALES
-   ========================================= */
-
-/* 1. Forzar altura del Slider (Evita superposición) */
-.hero-slider {
-    position: relative;
-    width: 100%;
-    height: 100vh; /* Ocupa toda la pantalla */
-    min-height: 600px;
-    overflow: hidden;
-    display: block; /* Asegura que sea un bloque sólido */
-}
-
-.slide {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    transition: opacity 1s ease-in-out;
-    z-index: 1;
-}
-
-.slide.active {
-    opacity: 1;
-    z-index: 2;
-}
-
-.slide img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover; /* Evita que la imagen se estire feo */
-}
-
-/* 2. Arreglar superposición del contenido */
-.hero-content {
-    z-index: 10; /* Asegura que el texto esté encima de la imagen */
-}
-
-/* 3. Logo en Header */
+/* 4. Logo en Header */
 .logo-image {
-    max-height: 40px; /* Tamaño controlado */
+    max-height: 40px;
     width: auto;
     display: block;
 }
@@ -7099,37 +7094,173 @@ body {
    PARCHE VISUAL: CATÁLOGO Y GRID
    ========================================= */
 
-/* 1. Forzar visibilidad de items del grid */
 .product-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 30px;
     width: 100%;
-    min-height: 500px; /* Altura mínima para que ocupe espacio */
+    min-height: 500px;
     margin-top: 40px;
 }
 
-/* 2. Asegurar que las tarjetas sean visibles aunque falle la animación */
 .product-card {
-    opacity: 1 !important; /* Forzamos visibilidad */
+    opacity: 1 !important;
     transform: translateY(0) !important;
     background: white;
-    border: 1px solid #eee; /* Borde sutil para que se noten */
+    border: 1px solid #eee;
 }
 
-/* 3. Asegurar altura de las imágenes en el grid */
 .product-card .card-img-wrapper {
     height: 300px;
     width: 100%;
     overflow: hidden;
     position: relative;
-    background-color: #f4f4f4; /* Fondo gris por si la imagen carga lento */
+    background-color: #f4f4f4;
 }
 
 .product-card .card-img {
     width: 100%;
     height: 100%;
-    object-fit: cover; /* Evita que se estiren */
+    object-fit: cover;
+}
+
+/* =========================================
+   SCROLLBAR PERSONALIZADA
+   ========================================= */
+
+::-webkit-scrollbar {
+    width: 0px; /* Ancho 0 = invisible */
+    background-color: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: transparent;
+}
+
+/* Para Firefox */
+* {
+    scrollbar-width: none;
+}
+
+/* ===================================================================
+   OCULTAR HEADER EN HOME (SOLO EN LA PÁGINA HOME)
+   =================================================================== */
+
+.page-home .site-header {
+    display: none !important;
+}
+
+/* Asegurar que el hero section ocupe toda la pantalla sin header */
+.page-home .hero-section {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+}
+
+/* ===================================================================
+   CORRECCIÓN: BOTÓN BLANCO CON TEXTO NEGRO
+   =================================================================== */
+
+.hero-section .btn-hero-primary {
+    background: #fff !important;
+    color: #000 !important;
+    border: 2px solid #fff !important;
+}
+
+.hero-section .btn-hero-primary:hover {
+    background: #000 !important;
+    color: #fff !important;
+}
+
+/* Asegurar que el SVG del botón también cambie de color */
+.hero-section .btn-hero-primary svg {
+    color: #000 !important;
+}
+
+.hero-section .btn-hero-primary:hover svg {
+    color: #fff !important;
+}
+
+/* ===================================================================
+   ASEGURAR VISIBILIDAD DEL CONTENIDO DEL HERO
+   =================================================================== */
+
+.hero-section .hero-content-wrapper {
+    z-index: 100 !important;
+}
+
+.hero-section .hero-bg {
+    z-index: 1 !important;
+}
+
+.hero-section .hero-overlay {
+    z-index: 2 !important;
+}
+
+/* ===================================================================
+   ASEGURAR QUE LOS CONTROLES SEAN VISIBLES
+   =================================================================== */
+
+.hero-section .hero-controls {
+    z-index: 200 !important;
+    position: absolute !important;
+    bottom: 60px !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+.hero-section .hero-nav,
+.hero-section .indicator {
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* ===================================================================
+   RESPONSIVE: AJUSTES PARA MÓVILES
+   =================================================================== */
+
+@media (max-width: 768px) {
+    .hero-section .hero-title {
+        font-size: clamp(2.5rem, 12vw, 4rem) !important;
+    }
+    
+    .hero-section .hero-controls {
+        bottom: 20px !important;
+    }
+}
+
+/* ===================================================================
+   PARCHE DEFINITIVO PARA HERO SECTION - FORZAR VISIBILIDAD
+   =================================================================== */
+
+.hero-section * {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.hero-section .hero-content,
+.hero-section .hero-label,
+.hero-section .hero-title,
+.hero-section .hero-description,
+.hero-section .hero-actions,
+.hero-section .btn-hero {
+    visibility: visible !important;
+    opacity: 1 !important;
+    color: white !important;
+    z-index: 9999 !important;
+    position: relative !important;
+}
+
+.hero-section .hero-slide.active .hero-label,
+.hero-section .hero-slide.active .hero-title,
+.hero-section .hero-slide.active .hero-description,
+.hero-section .hero-slide.active .hero-actions {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+}
+
+/* Forzar que el texto sea visible */
+.hero-section .hero-content * {
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5) !important;
 }
 ```
 
@@ -10672,6 +10803,2502 @@ ARCHIVO: \resources\css\styles-soporte.css
 
 
 --------------------------------------------------
+ARCHIVO: \resources\css\components\product-card.css
+--------------------------------------------------
+```css
+/* ===============================================
+   PRODUCT CARD COMPONENT
+   =============================================== */
+
+.product-card {
+    position: relative;
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.product-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+/* Image Wrapper */
+.product-image-wrapper {
+    position: relative;
+    width: 100%;
+    padding-top: 100%;
+    background: #f8f9fa;
+    overflow: hidden;
+}
+
+.product-link {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    text-decoration: none;
+}
+
+.product-image-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.product-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.product-image-hover {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+}
+
+.product-card:hover .product-image {
+    transform: scale(1.05);
+}
+
+.product-card:hover .product-image-hover {
+    opacity: 1;
+}
+
+/* Badges */
+.product-badges {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 2;
+}
+
+.badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+}
+
+.badge-new {
+    background: rgba(99, 102, 241, 0.9);
+    color: white;
+}
+
+.badge-sale {
+    background: rgba(239, 68, 68, 0.9);
+    color: white;
+}
+
+.badge-stock {
+    background: rgba(245, 158, 11, 0.9);
+    color: white;
+}
+
+/* Quick Actions */
+.product-actions {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    opacity: 0;
+    transform: translateX(10px);
+    transition: all 0.3s ease;
+    z-index: 2;
+}
+
+.product-card:hover .product-actions {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.action-btn {
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.action-btn:hover {
+    background: #111;
+    transform: scale(1.1);
+}
+
+.action-btn svg {
+    width: 18px;
+    height: 18px;
+    stroke: #111;
+    transition: stroke 0.3s ease;
+}
+
+.action-btn:hover svg {
+    stroke: white;
+}
+
+/* Product Info */
+.product-info {
+    padding: 20px;
+}
+
+.product-category {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #6b7280;
+    margin-bottom: 8px;
+}
+
+.product-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #111;
+    margin-bottom: 8px;
+}
+
+.product-title a {
+    text-decoration: none;
+    color: inherit;
+    transition: color 0.3s ease;
+}
+
+.product-title a:hover {
+    color: #6366f1;
+}
+
+.product-description {
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: #6b7280;
+    margin-bottom: 15px;
+}
+
+/* Product Footer */
+.product-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.product-price {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.price-original {
+    font-size: 0.875rem;
+    color: #9ca3af;
+    text-decoration: line-through;
+}
+
+.price-current {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #111;
+}
+
+/* Color Variants */
+.product-colors {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.color-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 0 0 1px #e5e7eb;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.color-dot:hover {
+    transform: scale(1.2);
+    box-shadow: 0 0 0 2px #6366f1;
+}
+
+.color-more {
+    font-size: 11px;
+    font-weight: 600;
+    color: #6b7280;
+    margin-left: 4px;
+}
+
+/* Rating */
+.product-rating {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid #f3f4f6;
+}
+
+.stars {
+    display: flex;
+    gap: 2px;
+}
+
+.star {
+    color: #d1d5db;
+    transition: color 0.2s ease;
+}
+
+.star-filled {
+    color: #fbbf24;
+}
+
+.rating-count {
+    font-size: 0.75rem;
+    color: #9ca3af;
+}
+
+/* Featured Variant */
+.product-card-featured {
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+}
+
+.product-card-featured:hover {
+    transform: translateY(-12px);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .product-info {
+        padding: 15px;
+    }
+
+    .product-title {
+        font-size: 1rem;
+    }
+
+    .price-current {
+        font-size: 1.125rem;
+    }
+
+    .product-actions {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    .action-btn {
+        width: 36px;
+        height: 36px;
+    }
+}
+```
+
+
+--------------------------------------------------
+ARCHIVO: \resources\css\home\featured.css
+--------------------------------------------------
+```css
+/* ===============================================
+   FEATURED PRODUCTS SECTION
+   =============================================== */
+
+.featured-section {
+    position: relative;
+    padding: 120px 0;
+    background: #f8f9fa;
+    overflow: hidden;
+}
+
+.featured-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+.featured-gradient {
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 80%;
+    height: 150%;
+    background: radial-gradient(
+        circle,
+        rgba(99, 102, 241, 0.1) 0%,
+        transparent 70%
+    );
+    animation: pulse 10s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 0.3;
+    }
+    50% {
+        transform: scale(1.1);
+        opacity: 0.5;
+    }
+}
+
+.featured-section .container {
+    position: relative;
+    z-index: 1;
+}
+
+/* Product Grid */
+.featured-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 30px;
+    margin-top: 60px;
+}
+
+/* Stats Wrapper (Fallback) */
+.featured-stats-wrapper {
+    margin-top: 60px;
+}
+
+.featured-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 40px;
+    padding: 60px;
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+}
+
+.stat-item {
+    text-align: center;
+    position: relative;
+}
+
+.stat-item::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -20px;
+    transform: translateY(-50%);
+    width: 1px;
+    height: 60%;
+    background: linear-gradient(
+        to bottom,
+        transparent,
+        #e5e7eb,
+        transparent
+    );
+}
+
+.stat-item:last-child::after {
+    display: none;
+}
+
+.stat-number {
+    font-size: 3.5rem;
+    font-weight: 900;
+    line-height: 1;
+    color: #111;
+    margin-bottom: 10px;
+    background: linear-gradient(135deg, #111 0%, #434343 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.stat-label {
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #111;
+    margin-bottom: 5px;
+}
+
+.stat-description {
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+
+/* CTA Button */
+.featured-cta {
+    text-align: center;
+    margin-top: 60px;
+}
+
+.btn-featured {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #fff;
+    background: #111;
+    padding: 20px 40px;
+    border-radius: 50px;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-featured::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    border-radius: 50px;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: -1;
+}
+
+.btn-featured:hover::before {
+    transform: translate(-50%, -50%) scale(1.1);
+}
+
+.btn-featured:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.btn-featured .btn-icon {
+    transition: transform 0.3s ease;
+}
+
+.btn-featured:hover .btn-icon {
+    transform: translateX(5px);
+}
+
+/* Section Header Shared Styles */
+.section-header {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.section-label {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #6366f1;
+    background: rgba(99, 102, 241, 0.1);
+    padding: 8px 20px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+}
+
+.section-title {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: #111;
+    margin-bottom: 20px;
+}
+
+.section-description {
+    font-size: 1.125rem;
+    line-height: 1.7;
+    color: #6b7280;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.section-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #6366f1;
+    text-decoration: none;
+    margin-top: 20px;
+    transition: gap 0.3s ease;
+}
+
+.section-link:hover {
+    gap: 12px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .featured-section {
+        padding: 80px 0;
+    }
+
+    .featured-grid {
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 20px;
+        margin-top: 40px;
+    }
+
+    .featured-stats {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 30px;
+        padding: 40px 20px;
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+    }
+
+    .stat-item::after {
+        display: none;
+    }
+}
+```
+
+
+--------------------------------------------------
+ARCHIVO: \resources\css\home\hero.css
+--------------------------------------------------
+```css
+/* ===============================================
+   HERO SECTION - Premium Streetwear Style
+   =============================================== */
+
+.hero-section {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    min-height: 700px;
+    overflow: hidden;
+    background: #000;
+    margin: 0 !important;      /* <--- AGREGADO: Asegura que no haya margen externo */
+    padding: 0 !important;     /* <--- AGREGADO: Asegura que no haya relleno */
+}
+
+/* Hero Slider Container */
+.hero-slider {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+/* Individual Slide */
+.hero-slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1),
+                visibility 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hero-slide.active {
+    opacity: 1;
+    visibility: visible;
+    z-index: 5;
+}
+
+/* Background Image */
+.hero-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.hero-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform: scale(1.1);
+    transition: transform 8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.hero-slide.active .hero-image {
+    transform: scale(1);
+}
+
+/* Overlay */
+.hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        135deg,
+        rgba(0, 0, 0, 0.7) 0%,
+        rgba(0, 0, 0, 0.4) 50%,
+        rgba(0, 0, 0, 0.6) 100%
+    );
+    z-index: 2;
+}
+
+/* Content Wrapper */
+.hero-content-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100vh !important;
+    display: flex !important;
+    align-items: center !important;        /* Centra verticalmente */
+    justify-content: flex-end !important;    /* Centra horizontalmente */
+    text-align: center !important;         /* Centra el texto */
+    z-index: 20;
+    pointer-events: none;       /* Permite que los clicks pasen al contenido */
+    padding: 0 20px;            /* Espacio lateral en móviles */
+    padding-bottom: 15vh; /* espacio desde el fondo */
+}
+
+
+.hero-content-wrapper .container {
+    position: relative !important;
+    z-index: 30 !important;
+    width: 100%;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 0 40px;
+    pointer-events: auto !important; /* Reactiva los clicks aquí */
+}
+
+.hero-content {
+    position: relative;
+    z-index: 22;
+    max-width: 900px;           /* Limita el ancho para que no se desborde */
+    margin: 0 auto;             /* Centra horizontalmente */
+    padding: 0;
+    pointer-events: auto;
+    isolation: isolate;
+}
+
+/* Hero Label */
+.hero-label {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    padding: 10px 24px;
+    border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    margin-bottom: 30px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.hero-slide.active .hero-label {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.3s;
+}
+
+/* Hero Title */
+.hero-title {
+    font-size: clamp(3.5rem, 8vw, 7rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    color: #fff;
+    margin-bottom: 30px;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateY(50px); /* Se mueve 50px abajo */
+    transition: all 0.8s cubic-bezier(0.215, 0.610, 0.355, 1.000); /* Efecto suave */
+}
+
+/* Cuando el slide tiene la clase .active, todo vuelve a su sitio */
+.hero-slide.active .hero-title {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.3s; /* Espera 0.3s antes de empezar */
+}
+
+/* ESTE ES EL BLOQUE QUE DEBE QUEDARSE (Modifícalo para que quede así): */
+.title-line {
+    position: relative;
+    display: block; /* Asegúrate de agregar esto si no está */
+    opacity: 0;
+    transform: translateY(100px);
+    transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); /* Usa 'all' para suavizar */
+}
+
+/* Animación cuando el slide se activa */
+.hero-slide.active .title-line {
+    opacity: 1;           /* Visible */
+    transform: translateY(0); /* Posición original */
+}
+
+/* Estas reglas activan la animación cuando el slide es .active */
+.hero-slide.active .title-line:nth-child(1) {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.4s;
+}
+
+.hero-slide.active .title-line:nth-child(2) {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.5s;
+}
+
+/* Hero Description */
+.hero-description {
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.85);
+    max-width: 550px;
+    margin-bottom: 40px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.8s cubic-bezier(0.215, 0.610, 0.355, 1.000);
+}
+
+.hero-slide.active .hero-description {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.6s;
+}
+
+/* Hero Actions */
+.hero-actions {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.8s cubic-bezier(0.215, 0.610, 0.355, 1.000);
+}
+
+.hero-slide.active .hero-actions {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 0.7s;
+}
+
+/* Hero Buttons */
+.btn-hero {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 18px 36px;
+    border-radius: 50px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-hero-primary {
+    background: #fff;
+    color: #000;
+    border: 2px solid #fff;
+}
+
+.btn-hero-primary::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    transition: left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: -1;
+}
+
+.btn-hero-primary:hover {
+    color: #fff;
+}
+
+.btn-hero-primary:hover::before {
+    left: 0;
+}
+
+.btn-hero-secondary {
+    background: transparent;
+    color: #fff;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(10px);
+}
+
+.btn-hero-secondary:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.6);
+}
+
+.btn-icon {
+    transition: transform 0.3s ease;
+}
+
+.btn-hero:hover .btn-icon {
+    transform: translateX(5px);
+}
+
+/* Hero Controls */
+.hero-controls {
+    position: absolute;
+    bottom: 60px;
+    left: 0;
+    width: 100%;
+    z-index: 50;
+}
+
+.hero-controls .container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+}
+
+.hero-nav {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.hero-nav:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.1);
+}
+
+/* Indicators */
+.hero-indicators {
+    display: flex;
+    gap: 12px;
+}
+
+.indicator {
+    width: 40px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.3);
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.indicator::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 100%;
+    background: #fff;
+    transition: width 5s linear;
+}
+
+.indicator.active {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.indicator.active::before {
+    width: 100%;
+}
+
+.indicator:hover {
+    background: rgba(255, 255, 255, 0.6);
+}
+
+/* Scroll Indicator */
+.scroll-indicator {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    z-index: 30;
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {
+        transform: translateX(-50%) translateY(0);
+    }
+    40% {
+        transform: translateX(-50%) translateY(-10px);
+    }
+    60% {
+        transform: translateX(-50%) translateY(-5px);
+    }
+}
+
+.scroll-mouse {
+    width: 26px;
+    height: 40px;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    border-radius: 15px;
+    position: relative;
+}
+
+.scroll-wheel {
+    width: 4px;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 2px;
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    animation: scroll 1.5s infinite;
+}
+
+@keyframes scroll {
+    0% {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+    100% {
+        opacity: 0;
+        transform: translateX(-50%) translateY(12px);
+    }
+}
+
+.scroll-text {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .hero-section {
+        min-height: 600px;
+    }
+
+    .hero-content {
+        max-width: 100%;
+    }
+
+    .hero-title {
+        font-size: clamp(2.5rem, 10vw, 4rem);
+    }
+
+    .hero-actions {
+        flex-direction: column;
+    }
+
+    .btn-hero {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .hero-controls {
+        bottom: 30px;
+    }
+
+    .hero-nav {
+        width: 40px;
+        height: 40px;
+    }
+
+    .scroll-indicator {
+        display: none;
+    }
+}
+```
+
+
+--------------------------------------------------
+ARCHIVO: \resources\css\home\sections.css
+--------------------------------------------------
+```css
+/* ===============================================
+   BRAND STORY SECTION
+   =============================================== */
+
+.brand-story-section {
+    position: relative;
+    padding: 150px 0;
+    background: white;
+    overflow: visible;
+}
+
+.brand-story-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    align-items: center;
+}
+
+.story-content {
+    max-width: 600px;
+}
+
+.story-label {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #6366f1;
+    margin-bottom: 20px;
+}
+
+.story-title {
+    font-size: clamp(2.5rem, 4vw, 4.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: #111;
+    margin-bottom: 30px;
+}
+
+.story-text p {
+    font-size: 1.125rem;
+    line-height: 1.8;
+    color: #4b5563;
+    margin-bottom: 20px;
+}
+
+.story-features {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin: 40px 0;
+}
+
+.feature-item {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.feature-icon {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+
+.feature-content h4 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #111;
+    margin-bottom: 4px;
+}
+
+.feature-content p {
+    font-size: 0.938rem;
+    color: #6b7280;
+    margin: 0;
+}
+
+.btn-story {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: white;
+    background: #111;
+    padding: 18px 36px;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    margin-top: 20px;
+}
+
+.btn-story:hover {
+    background: #6366f1;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+}
+
+/* Story Media */
+.story-media {
+    position: relative;
+}
+
+.media-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.media-item {
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+}
+
+.media-large {
+    grid-row: span 2;
+}
+
+.media-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.floating-stats {
+    position: absolute;
+    bottom: -50px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 40px;
+    background: white;
+    padding: 30px 50px;
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    z-index: 10;
+}
+
+.floating-stat {
+    text-align: center;
+}
+
+.floating-stat .stat-value {
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: #111;
+    line-height: 1;
+    margin-bottom: 5px;
+}
+
+.floating-stat .stat-text {
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+
+/* ===============================================
+   CATEGORY SHOWCASE SECTION
+   =============================================== */
+
+.category-showcase {
+    padding: 120px 0;
+    background: linear-gradient(180deg, #fafafa 0%, white 100%);
+}
+
+.categories-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    margin-top: 60px;
+}
+
+.category-large {
+    grid-column: span 2;
+    grid-row: span 2;
+}
+
+.category-medium {
+    grid-column: span 1;
+    grid-row: span 1;
+}
+
+.category-card {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    height: 400px;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.category-large {
+    height: auto;
+    min-height: 600px;
+}
+
+.category-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+}
+
+.category-link {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    text-decoration: none;
+}
+
+.category-media {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.category-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.category-card:hover .category-image {
+    transform: scale(1.1);
+}
+
+.category-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        to bottom,
+        transparent 40%,
+        rgba(0, 0, 0, 0.8) 100%
+    );
+}
+
+.category-content {
+    position: relative;
+    height: 100%;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    color: white;
+    z-index: 2;
+}
+
+.category-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.8;
+    margin-bottom: 10px;
+}
+
+.category-label-special {
+    color: #fbbf24;
+}
+
+.category-title {
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 12px;
+}
+
+.category-description {
+    font-size: 1rem;
+    line-height: 1.6;
+    opacity: 0.9;
+    max-width: 400px;
+    margin-bottom: 20px;
+}
+
+.category-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.feature-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 12px;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.category-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s ease;
+}
+
+.category-card:hover .category-cta {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.category-badge {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 8px 16px;
+    background: #fbbf24;
+    color: #111;
+    border-radius: 20px;
+}
+
+/* ===============================================
+   TESTIMONIALS SECTION
+   =============================================== */
+
+.testimonials-section {
+    position: relative;
+    padding: 120px 0;
+    background: #111;
+    color: white;
+    overflow: hidden;
+}
+
+.testimonials-section .section-title, 
+.testimonials-section .section-description {
+    color: #ffffff !important;
+}
+
+.testimonials-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(
+        circle at 30% 50%,
+        rgba(99, 102, 241, 0.2) 0%,
+        transparent 50%
+    );
+}
+
+.testimonials-slider {
+    margin-top: 60px;
+    position: relative;
+}
+
+.testimonials-track {
+    display: flex;
+    gap: 30px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    padding-bottom: 20px;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.testimonials-track::-webkit-scrollbar {
+    display: none;
+}
+
+.testimonial-card {
+    flex: 0 0 calc(33.333% - 20px);
+    min-width: 350px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    padding: 40px;
+    scroll-snap-align: start;
+}
+
+.testimonial-rating {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+}
+
+.star-icon {
+    color: #fbbf24;
+}
+
+.testimonial-quote {
+    font-size: 1.125rem;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 30px;
+}
+
+.testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.author-avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    overflow: hidden;
+}
+
+.author-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.author-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: white;
+}
+
+.author-role {
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.testimonial-product {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.testimonial-product img {
+    width: 50px;
+    height: 50px;
+    border-radius: 10px;
+    object-fit: cover;
+}
+
+.testimonial-product span {
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.testimonials-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 40px;
+}
+
+.slider-btn {
+    width: 50px;
+    height: 50px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.slider-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.1);
+}
+
+.slider-dots {
+    display: flex;
+    gap: 10px;
+}
+
+.trust-badges {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 40px;
+    margin-top: 80px;
+}
+
+.trust-badge {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.trust-icon {
+    flex-shrink: 0;
+    color: #6366f1;
+}
+
+.trust-text strong {
+    display: block;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.trust-text span {
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* ===============================================
+   NEWSLETTER SECTION
+   =============================================== */
+
+.newsletter-section {
+    position: relative;
+    padding: 100px 0;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    overflow: hidden;
+}
+
+.newsletter-decoration {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+.decoration-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.3;
+}
+
+.decoration-blob-1 {
+    width: 500px;
+    height: 500px;
+    background: #fff;
+    top: -200px;
+    right: -100px;
+}
+
+.decoration-blob-2 {
+    width: 400px;
+    height: 400px;
+    background: #000;
+    bottom: -100px;
+    left: -100px;
+}
+
+.newsletter-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 20px;
+    position: relative;
+    z-index: 1;
+}
+
+.newsletter-content {
+    text-align: center;
+    color: white;
+}
+
+.newsletter-icon {
+    margin: 0 auto 30px;
+    width: 64px;
+    height: 64px;
+}
+
+.newsletter-title {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 20px;
+}
+
+.title-highlight {
+    color: #fbbf24;
+}
+
+.newsletter-description {
+    font-size: 1.125rem;
+    line-height: 1.7;
+    opacity: 0.95;
+    margin-bottom: 40px;
+}
+
+.newsletter-form {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.form-wrapper {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.input-group {
+    position: relative;
+    flex: 1;
+}
+
+.input-icon {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+}
+
+.newsletter-input {
+    width: 100%;
+    height: 60px;
+    padding: 0 20px 0 50px;
+    font-size: 1rem;
+    background: white;
+    border: 2px solid transparent;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+}
+
+.newsletter-input:focus {
+    outline: none;
+    border-color: #fbbf24;
+}
+
+.newsletter-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 60px;
+    padding: 0 40px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: #111;
+    color: white;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.newsletter-submit:hover {
+    background: #000;
+    transform: translateY(-2px);
+}
+
+.newsletter-benefits {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-top: 40px;
+}
+
+.benefit-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.875rem;
+    /* CAMBIOS CLAVE DE COLOR: */
+    color: #ffffff;      /* Texto blanco puro */
+    opacity: 1;          /* Quitar transparencia */
+    font-weight: 600;    /* Letra un poco más gruesa */
+}
+
+.benefit-icon {
+    color: #00ff88;      /* Verde neón brillante para resaltar */
+    width: 24px;
+    height: 24px;
+}
+
+/* Busca esto o agrégalo si no está definido explícitamente */
+.social-links {
+    display: flex;              /* Horizontal */
+    justify-content: center;    /* Centrado al medio */
+    gap: 30px;                  /* Espacio entre iconos */
+    margin-top: 30px;
+}
+
+/* ===============================================
+   INSTAGRAM SECTION
+   =============================================== */
+
+.instagram-section {
+    padding: 100px 0;
+    background: white;
+    padding-bottom: 0 !important; /* Quita el espacio de abajo de instagram */
+}
+
+.instagram-header {
+    text-align: center;
+    margin-bottom: 60px;
+}
+
+.instagram-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #e1306c;
+    margin-bottom: 15px;
+}
+
+.instagram-title {
+    font-size: 3rem;
+    font-weight: 900;
+    color: #111;
+    margin-bottom: 15px;
+}
+
+.instagram-follow-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    color: white;
+    background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+    padding: 15px 30px;
+    border-radius: 50px;
+    margin-top: 20px;
+    transition: all 0.3s ease;
+}
+
+.instagram-follow-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(225, 48, 108, 0.4);
+}
+
+.instagram-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.instagram-post {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    aspect-ratio: 1;
+}
+
+.post-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.post-image-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.post-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+}
+
+.instagram-post:hover .post-image {
+    transform: scale(1.1);
+}
+
+.post-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.instagram-post:hover .post-overlay {
+    opacity: 1;
+}
+
+.post-stats {
+    display: flex;
+    gap: 30px;
+    color: white;
+}
+
+.stat {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .brand-story-container {
+        grid-template-columns: 1fr;
+        gap: 60px;
+    }
+
+    .categories-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .category-large {
+        grid-column: span 2;
+    }
+
+    .testimonial-card {
+        flex: 0 0 calc(50% - 15px);
+        min-width: 300px;
+    }
+
+    .form-wrapper {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 768px) {
+    .categories-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .category-large,
+    .category-medium {
+        grid-column: span 1;
+        grid-row: span 1;
+    }
+
+    .testimonial-card {
+        flex: 0 0 100%;
+    }
+
+    .trust-badges {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .newsletter-benefits {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .instagram-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Esto elimina el hueco gris forzando al footer a subir */
+body.page-home footer {
+    margin-top: 0 !important;
+}
+```
+
+
+--------------------------------------------------
+ARCHIVO: \resources\css\utilities\animations.css
+--------------------------------------------------
+```css
+/* ===============================================
+   GLOBAL ANIMATIONS & UTILITIES
+   =============================================== */
+
+/* Container */
+.container {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* Reveal Animations */
+[data-reveal] {
+    opacity: 0;
+    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-reveal].active {
+    opacity: 1;
+}
+
+/* Fade Up */
+[data-reveal="fade-up"] {
+    transform: translateY(60px);
+}
+
+[data-reveal="fade-up"].active {
+    transform: translateY(0);
+}
+
+/* Fade Down */
+[data-reveal="fade-down"] {
+    transform: translateY(-60px);
+}
+
+[data-reveal="fade-down"].active {
+    transform: translateY(0);
+}
+
+/* Fade Left */
+[data-reveal="fade-left"] {
+    transform: translateX(-60px);
+}
+
+[data-reveal="fade-left"].active {
+    transform: translateX(0);
+}
+
+/* Fade Right */
+[data-reveal="fade-right"] {
+    transform: translateX(60px);
+}
+
+[data-reveal="fade-right"].active {
+    transform: translateX(0);
+}
+
+/* Zoom In */
+[data-reveal="zoom-in"] {
+    transform: scale(0.85);
+}
+
+[data-reveal="zoom-in"].active {
+    transform: scale(1);
+}
+
+/* Zoom Out */
+[data-reveal="zoom-out"] {
+    transform: scale(1.15);
+}
+
+[data-reveal="zoom-out"].active {
+    transform: scale(1);
+}
+
+/* Loading States */
+.loading {
+    position: relative;
+    pointer-events: none;
+}
+
+.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 24px;
+    height: 24px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spinner 0.8s linear infinite;
+}
+
+@keyframes spinner {
+    to {
+        transform: translate(-50%, -50%) rotate(360deg);
+    }
+}
+
+/* Skeleton Loaders */
+.skeleton {
+    background: linear-gradient(
+        90deg,
+        #f0f0f0 25%,
+        #e0e0e0 50%,
+        #f0f0f0 75%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-loading 1.5s ease-in-out infinite;
+}
+
+@keyframes skeleton-loading {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* Pulse Animation */
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+.pulse {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Bounce Animation */
+@keyframes bounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+.bounce {
+    animation: bounce 1s infinite;
+}
+
+/* Slide In Animations */
+@keyframes slideInUp {
+    from {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideInDown {
+    from {
+        transform: translateY(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideInLeft {
+    from {
+        transform: translateX(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Fade Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+/* Scale Animations */
+@keyframes scaleIn {
+    from {
+        transform: scale(0);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes scaleOut {
+    from {
+        transform: scale(1);
+        opacity: 1;
+    }
+    to {
+        transform: scale(0);
+        opacity: 0;
+    }
+}
+
+/* Rotate Animation */
+@keyframes rotate {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Shake Animation */
+@keyframes shake {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    10%, 30%, 50%, 70%, 90% {
+        transform: translateX(-10px);
+    }
+    20%, 40%, 60%, 80% {
+        transform: translateX(10px);
+    }
+}
+
+/* Wiggle Animation */
+@keyframes wiggle {
+    0%, 100% {
+        transform: rotate(0deg);
+    }
+    25% {
+        transform: rotate(-5deg);
+    }
+    75% {
+        transform: rotate(5deg);
+    }
+}
+
+/* Utility Classes */
+.text-center {
+    text-align: center;
+}
+
+.text-left {
+    text-align: left;
+}
+
+.text-right {
+    text-align: right;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.visible {
+    display: block !important;
+}
+
+.invisible {
+    visibility: hidden;
+}
+
+.overflow-hidden {
+    overflow: hidden;
+}
+
+.pointer {
+    cursor: pointer;
+}
+
+.no-select {
+    user-select: none;
+}
+
+/* Spacing Utilities */
+.mt-0 { margin-top: 0; }
+.mt-1 { margin-top: 0.5rem; }
+.mt-2 { margin-top: 1rem; }
+.mt-3 { margin-top: 1.5rem; }
+.mt-4 { margin-top: 2rem; }
+.mt-5 { margin-top: 3rem; }
+
+.mb-0 { margin-bottom: 0; }
+.mb-1 { margin-bottom: 0.5rem; }
+.mb-2 { margin-bottom: 1rem; }
+.mb-3 { margin-bottom: 1.5rem; }
+.mb-4 { margin-bottom: 2rem; }
+.mb-5 { margin-bottom: 3rem; }
+
+.pt-0 { padding-top: 0; }
+.pt-1 { padding-top: 0.5rem; }
+.pt-2 { padding-top: 1rem; }
+.pt-3 { padding-top: 1.5rem; }
+.pt-4 { padding-top: 2rem; }
+.pt-5 { padding-top: 3rem; }
+
+.pb-0 { padding-bottom: 0; }
+.pb-1 { padding-bottom: 0.5rem; }
+.pb-2 { padding-bottom: 1rem; }
+.pb-3 { padding-bottom: 1.5rem; }
+.pb-4 { padding-bottom: 2rem; }
+.pb-5 { padding-bottom: 3rem; }
+
+/* Flexbox Utilities */
+.flex {
+    display: flex;
+}
+
+.flex-col {
+    flex-direction: column;
+}
+
+.flex-wrap {
+    flex-wrap: wrap;
+}
+
+.items-center {
+    align-items: center;
+}
+
+.items-start {
+    align-items: flex-start;
+}
+
+.items-end {
+    align-items: flex-end;
+}
+
+.justify-center {
+    justify-content: center;
+}
+
+.justify-between {
+    justify-content: space-between;
+}
+
+.justify-around {
+    justify-content: space-around;
+}
+
+.gap-1 { gap: 0.5rem; }
+.gap-2 { gap: 1rem; }
+.gap-3 { gap: 1.5rem; }
+.gap-4 { gap: 2rem; }
+.gap-5 { gap: 3rem; }
+
+/* Grid Utilities */
+.grid {
+    display: grid;
+}
+
+.grid-cols-1 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+
+.grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.grid-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Gradient Text */
+.gradient-text {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Glass Effect */
+.glass {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Shadows */
+.shadow-sm {
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.shadow {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+                0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.shadow-md {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
+                0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.shadow-lg {
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+                0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+.shadow-xl {
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+}
+
+/* Smooth Transitions */
+.transition {
+    transition: all 0.3s ease;
+}
+
+.transition-fast {
+    transition: all 0.15s ease;
+}
+
+.transition-slow {
+    transition: all 0.5s ease;
+}
+
+/* Focus States */
+.focus-ring:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.5);
+}
+
+/* Hover Effects */
+.hover-lift {
+    transition: transform 0.3s ease;
+}
+
+.hover-lift:hover {
+    transform: translateY(-4px);
+}
+
+.hover-scale {
+    transition: transform 0.3s ease;
+}
+
+.hover-scale:hover {
+    transform: scale(1.05);
+}
+
+/* Responsive Visibility */
+@media (max-width: 640px) {
+    .hidden-mobile {
+        display: none !important;
+    }
+}
+
+@media (min-width: 641px) {
+    .visible-mobile {
+        display: none !important;
+    }
+}
+
+@media (max-width: 1024px) {
+    .hidden-tablet {
+        display: none !important;
+    }
+}
+
+@media (min-width: 1025px) {
+    .visible-tablet {
+        display: none !important;
+    }
+}
+
+/* Accessibility */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+}
+
+/* Smooth Scroll */
+html {
+    scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+```
+
+
+--------------------------------------------------
 ARCHIVO: \resources\js\app.js
 --------------------------------------------------
 ```js
@@ -11019,42 +13646,211 @@ export default class Checkout {
 ARCHIVO: \resources\js\Modules\Home.js
 --------------------------------------------------
 ```js
-export default class Home {
+/**
+ * Home Module - Orquestador Principal
+ * 
+ * Implementa el patrón Facade para coordinar todos los módulos
+ * de la página de inicio siguiendo principios SOLID y GRASP
+ */
+
+import HeroSlider from './home/HeroSlider.js';
+import ScrollReveal from './home/ScrollReveal.js';
+import ParallaxEffects from './home/ParallaxEffects.js';
+import CounterAnimations from './home/CounterAnimations.js';
+import TestimonialsSlider from './home/TestimonialsSlider.js';
+import NewsletterForm from './home/NewsletterForm.js';
+
+class Home {
     constructor() {
-        this.initHeroSlider();
-        this.initScrollReveal();
+        console.log('🏠 Home: Constructor iniciado');
+        this.modules = new Map();
+        this.init();
     }
 
-    initHeroSlider() {
-        const slides = document.querySelectorAll(".hero-slider .slide");
-        if (slides.length === 0) return;
-
-        let current = 0;
-        // Asegurar que el primero sea visible
-        slides[0].classList.add('active');
-
-        setInterval(() => {
-            slides[current].classList.remove("active");
-            current = (current + 1) % slides.length;
-            slides[current].classList.add("active");
-        }, 5000);
+    /**
+     * Inicializa todos los módulos de la página
+     * Principio: Single Responsibility - cada método tiene una única responsabilidad
+     */
+    init() {
+        console.log('🚀 Home: Inicializando módulos...');
+        this.initializeModules();
+        this.attachEventListeners();
+        this.handlePageVisibility();
+        console.log('✅ Home: Todos los módulos inicializados');
     }
 
-    initScrollReveal() {
-        // Esta lógica hace aparecer las estadísticas y tarjetas suavemente
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('active');
-                }
-            });
-        }, { threshold: 0.1 });
+    /**
+     * Inicializa los módulos individuales
+     * Principio: Dependency Injection - los módulos se inyectan como dependencias
+     */
+    initializeModules() {
+        // Hero Slider (PRIORIDAD MÁXIMA)
+        const heroSliderElement = document.querySelector('[data-hero-slider]');
+        if (heroSliderElement) {
+            console.log('✅ Inicializando Hero Slider...');
+            this.modules.set('heroSlider', new HeroSlider(heroSliderElement));
+        } else {
+            console.warn('⚠️ No se encontró elemento [data-hero-slider]');
+        }
 
-        document.querySelectorAll('.reveal, .reveal-up, .product-card, .featured-card').forEach((el) => {
-            observer.observe(el);
+        // Scroll Reveal Animations
+        const revealElements = document.querySelectorAll('[data-reveal]');
+        if (revealElements.length > 0) {
+            console.log(`✅ Inicializando Scroll Reveal (${revealElements.length} elementos)...`);
+            this.modules.set('scrollReveal', new ScrollReveal(revealElements));
+        }
+
+        // Parallax Effects
+        const parallaxElements = document.querySelectorAll('[data-parallax]');
+        if (parallaxElements.length > 0) {
+            console.log(`✅ Inicializando Parallax (${parallaxElements.length} elementos)...`);
+            this.modules.set('parallax', new ParallaxEffects(parallaxElements));
+        }
+
+        // Counter Animations
+        const counterElements = document.querySelectorAll('[data-counter]');
+        if (counterElements.length > 0) {
+            console.log(`✅ Inicializando Counters (${counterElements.length} elementos)...`);
+            this.modules.set('counters', new CounterAnimations(counterElements));
+        }
+
+        // Testimonials Slider
+        const testimonialsSlider = document.querySelector('[data-testimonials-slider]');
+        if (testimonialsSlider) {
+            console.log('✅ Inicializando Testimonials Slider...');
+            this.modules.set('testimonials', new TestimonialsSlider(testimonialsSlider));
+        }
+
+        // Newsletter Form
+        const newsletterForm = document.querySelector('[data-newsletter-form]');
+        if (newsletterForm) {
+            console.log('✅ Inicializando Newsletter Form...');
+            this.modules.set('newsletter', new NewsletterForm(newsletterForm));
+        }
+    }
+
+    /**
+     * Adjunta event listeners globales
+     * Principio: Low Coupling - eventos manejados centralmente
+     */
+    attachEventListeners() {
+        // Smooth scroll para anclas
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', this.handleSmoothScroll.bind(this));
+        });
+
+        // Optimización de performance en resize
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                this.handleResize();
+            }, 250);
         });
     }
+
+    /**
+     * Maneja el smooth scroll
+     * @param {Event} e - Evento de click
+     */
+    handleSmoothScroll(e) {
+        const href = e.currentTarget.getAttribute('href');
+        
+        if (href.startsWith('#') && href.length > 1) {
+            const target = document.querySelector(href);
+            
+            if (target) {
+                e.preventDefault();
+                const headerOffset = 80;
+                const elementPosition = target.getBoundingClientRect().top;
+                const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+                window.scrollTo({
+                    top: offsetPosition,
+                    behavior: 'smooth'
+                });
+            }
+        }
+    }
+
+    /**
+     * Maneja el resize de la ventana
+     * Principio: Open/Closed - cada módulo maneja su propio resize
+     */
+    handleResize() {
+        this.modules.forEach(module => {
+            if (typeof module.handleResize === 'function') {
+                module.handleResize();
+            }
+        });
+    }
+
+    /**
+     * Maneja la visibilidad de la página para optimizar performance
+     * Principio: Single Responsibility - gestión centralizada de visibilidad
+     */
+    handlePageVisibility() {
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                console.log('👁️ Página oculta - pausando animaciones');
+                this.pauseAnimations();
+            } else {
+                console.log('👁️ Página visible - reanudando animaciones');
+                this.resumeAnimations();
+            }
+        });
+    }
+
+    /**
+     * Pausa animaciones cuando la página no es visible
+     */
+    pauseAnimations() {
+        this.modules.forEach(module => {
+            if (typeof module.pause === 'function') {
+                module.pause();
+            }
+        });
+    }
+
+    /**
+     * Resume animaciones cuando la página es visible
+     */
+    resumeAnimations() {
+        this.modules.forEach(module => {
+            if (typeof module.resume === 'function') {
+                module.resume();
+            }
+        });
+    }
+
+    /**
+     * Destruye todos los módulos y limpia event listeners
+     * Principio: Proper Resource Management
+     */
+    destroy() {
+        console.log('🗑️ Destruyendo módulos de Home');
+        this.modules.forEach(module => {
+            if (typeof module.destroy === 'function') {
+                module.destroy();
+            }
+        });
+        this.modules.clear();
+    }
 }
+
+// Inicializa la clase cuando el DOM está listo
+if (document.readyState === 'loading') {
+    console.log('⏳ Esperando DOMContentLoaded...');
+    document.addEventListener('DOMContentLoaded', () => {
+        console.log('✅ DOM cargado, inicializando Home');
+        window.homeInstance = new Home();
+    });
+} else {
+    console.log('✅ DOM ya cargado, inicializando Home inmediatamente');
+    window.homeInstance = new Home();
+}
+
+export default Home;
 ```
 
 
@@ -11206,6 +14002,635 @@ export default class Support {
             // Abrir el actual si no estaba abierto
             if (!wasActive) item.classList.add('active');
         });
+    }
+}
+```
+
+
+--------------------------------------------------
+ARCHIVO: \resources\js\Modules\home\CounterAnimations.js
+--------------------------------------------------
+```js
+// ===============================================
+// CounterAnimations.js
+// ===============================================
+
+export default class CounterAnimations {
+    constructor(elements) {
+        this.counters = Array.from(elements);
+        this.observer = null;
+        this.init();
+    }
+
+    init() {
+        this.createObserver();
+    }
+
+    createObserver() {
+        const options = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.5
+        };
+
+        this.observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    this.animateCounter(entry.target);
+                    this.observer.unobserve(entry.target);
+                }
+            });
+        }, options);
+
+        this.counters.forEach(counter => {
+            this.observer.observe(counter);
+        });
+    }
+
+    animateCounter(element) {
+        // CORRECCIÓN AQUÍ:
+        // Verificamos si el elemento principal tiene el target, si no, buscamos adentro.
+        const numberElement = element.hasAttribute('data-target') 
+            ? element 
+            : element.querySelector('[data-target]');
+
+        // Seguridad por si no encuentra nada
+        if (!numberElement) return;
+
+        const target = parseFloat(numberElement.dataset.target);
+        const duration = 2000;
+        const increment = target / (duration / 16);
+        let current = 0;
+
+        const isDecimal = target % 1 !== 0;
+
+        const updateCounter = () => {
+            current += increment;
+            
+            if (current < target) {
+                numberElement.textContent = isDecimal 
+                    ? current.toFixed(1)
+                    : Math.floor(current).toLocaleString('en-US');
+                requestAnimationFrame(updateCounter);
+            } else {
+                numberElement.textContent = isDecimal
+                    ? target.toFixed(1)
+                    : target.toLocaleString('en-US');
+            }
+        };
+
+        updateCounter();
+    }
+
+    destroy() {
+        if (this.observer) {
+            this.observer.disconnect();
+        }
+    }
+}
+```
+
+
+--------------------------------------------------
+ARCHIVO: \resources\js\Modules\home\HeroSlider.js
+--------------------------------------------------
+```js
+// ===============================================
+// HeroSlider.js
+// ===============================================
+
+export default class HeroSlider {
+    constructor(element) {
+        console.log('🎬 HeroSlider: Constructor iniciado');
+        
+        this.slider = element;
+        this.slides = element.querySelectorAll('.hero-slide');
+        this.indicators = element.parentElement.querySelectorAll('[data-indicators] .indicator');
+        this.prevBtn = element.parentElement.querySelector('[data-slide-prev]');
+        this.nextBtn = element.parentElement.querySelector('[data-slide-next]');
+        
+        this.currentSlide = 0;
+        this.autoplayInterval = null;
+        this.autoplayDelay = 6000;
+        this.isTransitioning = false;
+
+        console.log(`📊 Encontrados ${this.slides.length} slides`);
+        console.log(`📊 Encontrados ${this.indicators.length} indicadores`);
+
+        this.init();
+    }
+
+    init() {
+        console.log('🚀 HeroSlider: Inicializando...');
+        
+        // CRÍTICO: Asegurar que el primer slide esté activo
+        this.ensureFirstSlideActive();
+        
+        this.attachEventListeners();
+        this.startAutoplay();
+        
+        console.log('✅ HeroSlider: Completamente inicializado');
+    }
+
+    /**
+     * Asegura que el primer slide esté activo
+     * Esto es crítico porque a veces el HTML pierde la clase "active"
+     */
+    ensureFirstSlideActive() {
+        // Buscar si ya hay un slide activo
+        const activeSlide = Array.from(this.slides).findIndex(slide => 
+            slide.classList.contains('active')
+        );
+
+        if (activeSlide !== -1) {
+            // Ya hay un slide activo, usar ese índice
+            this.currentSlide = activeSlide;
+            console.log(`✅ Slide activo encontrado en índice ${activeSlide}`);
+        } else {
+            // No hay slide activo, activar el primero
+            console.log('⚠️ No se encontró slide activo, activando el primero...');
+            this.slides[0].classList.add('active');
+            if (this.indicators[0]) {
+                this.indicators[0].classList.add('active');
+            }
+            this.currentSlide = 0;
+            console.log('✅ Primer slide activado manualmente');
+        }
+    }
+
+    attachEventListeners() {
+        // Navegación con botones
+        if (this.prevBtn) {
+            this.prevBtn.addEventListener('click', () => {
+                console.log('⬅️ Botón anterior clickeado');
+                this.previousSlide();
+            });
+        }
+
+        if (this.nextBtn) {
+            this.nextBtn.addEventListener('click', () => {
+                console.log('➡️ Botón siguiente clickeado');
+                this.nextSlide();
+            });
+        }
+
+        // Navegación con indicadores
+        this.indicators.forEach((indicator, index) => {
+            indicator.addEventListener('click', () => {
+                console.log(`🎯 Indicador ${index} clickeado`);
+                this.goToSlide(index);
+            });
+        });
+
+        // Navegación con teclado
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                console.log('⌨️ Flecha izquierda presionada');
+                this.previousSlide();
+            }
+            if (e.key === 'ArrowRight') {
+                console.log('⌨️ Flecha derecha presionada');
+                this.nextSlide();
+            }
+        });
+
+        // Touch/swipe support
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        this.slider.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        this.slider.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            this.handleSwipe(touchStartX, touchEndX);
+        });
+    }
+
+    handleSwipe(startX, endX) {
+        const diff = startX - endX;
+        if (Math.abs(diff) > 50) {
+            if (diff > 0) {
+                console.log('👆 Swipe izquierda detectado');
+                this.nextSlide();
+            } else {
+                console.log('👆 Swipe derecha detectado');
+                this.previousSlide();
+            }
+        }
+    }
+
+    goToSlide(index) {
+        if (this.isTransitioning || index === this.currentSlide) {
+            console.log('⏸️ Transición en progreso o mismo slide, ignorando...');
+            return;
+        }
+        
+        console.log(`🎬 Cambiando de slide ${this.currentSlide} a ${index}`);
+        this.isTransitioning = true;
+        
+        // Remueve clase active del slide actual
+        this.slides[this.currentSlide].classList.remove('active');
+        if (this.indicators[this.currentSlide]) {
+            this.indicators[this.currentSlide].classList.remove('active');
+        }
+        
+        // Actualiza el índice
+        this.currentSlide = index;
+        
+        // Añade clase active al nuevo slide
+        this.slides[this.currentSlide].classList.add('active');
+        if (this.indicators[this.currentSlide]) {
+            this.indicators[this.currentSlide].classList.add('active');
+        }
+        
+        console.log(`✅ Slide ${index} ahora está activo`);
+        
+        // Reset transition flag
+        setTimeout(() => {
+            this.isTransitioning = false;
+        }, 1200);
+        
+        // Reinicia autoplay
+        this.resetAutoplay();
+    }
+
+    nextSlide() {
+        const nextIndex = (this.currentSlide + 1) % this.slides.length;
+        this.goToSlide(nextIndex);
+    }
+
+    previousSlide() {
+        const prevIndex = (this.currentSlide - 1 + this.slides.length) % this.slides.length;
+        this.goToSlide(prevIndex);
+    }
+
+    startAutoplay() {
+        console.log('▶️ Autoplay iniciado');
+        this.autoplayInterval = setInterval(() => {
+            this.nextSlide();
+        }, this.autoplayDelay);
+    }
+
+    stopAutoplay() {
+        if (this.autoplayInterval) {
+            console.log('⏸️ Autoplay detenido');
+            clearInterval(this.autoplayInterval);
+            this.autoplayInterval = null;
+        }
+    }
+
+    resetAutoplay() {
+        this.stopAutoplay();
+        this.startAutoplay();
+    }
+
+    pause() {
+        console.log('⏸️ HeroSlider pausado');
+        this.stopAutoplay();
+    }
+
+    resume() {
+        console.log('▶️ HeroSlider reanudado');
+        this.startAutoplay();
+    }
+
+    destroy() {
+        console.log('🗑️ HeroSlider destruido');
+        this.stopAutoplay();
+    }
+}
+```
+
+
+--------------------------------------------------
+ARCHIVO: \resources\js\Modules\home\NewsletterForm.js
+--------------------------------------------------
+```js
+// ===============================================
+// NewsletterForm.js
+// ===============================================
+
+export default class NewsletterForm {
+    constructor(form) {
+        this.form = form;
+        this.submitBtn = form.querySelector('.newsletter-submit');
+        this.successMessage = form.querySelector('[data-success-message]');
+        this.errorMessage = form.querySelector('[data-error-message]');
+        
+        this.init();
+    }
+
+    init() {
+        this.form.addEventListener('submit', (e) => this.handleSubmit(e));
+    }
+
+    async handleSubmit(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this.form);
+        const email = formData.get('email');
+        
+        // Validación básica
+        if (!this.validateEmail(email)) {
+            this.showError('Por favor ingresa un email válido');
+            return;
+        }
+
+        // Deshabilita el botón durante el envío
+        this.submitBtn.disabled = true;
+        this.submitBtn.textContent = 'ENVIANDO...';
+
+        try {
+            // Simula una llamada API (reemplazar con tu endpoint real)
+            await this.submitToAPI(formData);
+            
+            this.showSuccess();
+            this.form.reset();
+        } catch (error) {
+            this.showError('Hubo un error. Por favor intenta nuevamente.');
+            console.error('Newsletter error:', error);
+        } finally {
+            this.submitBtn.disabled = false;
+            this.submitBtn.innerHTML = `
+                <span class="btn-text">Suscribirse</span>
+                <svg class="btn-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M4 10h12m0 0l-4-4m4 4l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            `;
+        }
+    }
+
+    async submitToAPI(formData) {
+        // Implementa tu lógica de API aquí
+        return new Promise((resolve) => {
+            setTimeout(resolve, 1500);
+        });
+    }
+
+    validateEmail(email) {
+        const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return regex.test(email);
+    }
+
+    showSuccess() {
+        this.hideMessages();
+        this.successMessage.style.display = 'flex';
+        
+        setTimeout(() => {
+            this.hideMessages();
+        }, 5000);
+    }
+
+    showError(message) {
+        this.hideMessages();
+        this.errorMessage.textContent = message;
+        this.errorMessage.style.display = 'flex';
+        
+        setTimeout(() => {
+            this.hideMessages();
+        }, 5000);
+    }
+
+    hideMessages() {
+        this.successMessage.style.display = 'none';
+        this.errorMessage.style.display = 'none';
+    }
+
+    destroy() {
+        this.hideMessages();
+    }
+}
+```
+
+
+--------------------------------------------------
+ARCHIVO: \resources\js\Modules\home\ParallaxEffects.js
+--------------------------------------------------
+```js
+// ===============================================
+// ParallaxEffects.js
+// ===============================================
+
+export default class ParallaxEffects {
+    constructor(elements) {
+        this.elements = Array.from(elements);
+        this.ticking = false;
+        this.init();
+    }
+
+    init() {
+        this.attachScrollListener();
+        this.update(); // Initial update
+    }
+
+    attachScrollListener() {
+        window.addEventListener('scroll', () => {
+            this.requestTick();
+        });
+    }
+
+    requestTick() {
+        if (!this.ticking) {
+            requestAnimationFrame(() => {
+                this.update();
+                this.ticking = false;
+            });
+            this.ticking = true;
+        }
+    }
+
+    update() {
+        const scrolled = window.pageYOffset;
+
+        this.elements.forEach(element => {
+            const speed = parseFloat(element.dataset.speed) || 0.5;
+            const rect = element.getBoundingClientRect();
+            const elementTop = rect.top + scrolled;
+            const elementVisible = scrolled + window.innerHeight > elementTop && scrolled < elementTop + rect.height;
+
+            if (elementVisible) {
+                const yPos = (scrolled - elementTop) * speed;
+                element.style.transform = `translateY(${yPos}px)`;
+            }
+        });
+    }
+
+    destroy() {
+        this.elements.forEach(element => {
+            element.style.transform = '';
+        });
+    }
+}
+```
+
+
+--------------------------------------------------
+ARCHIVO: \resources\js\Modules\home\ScrollReveal.js
+--------------------------------------------------
+```js
+// ===============================================
+// ScrollReveal.js
+// ===============================================
+
+export default class ScrollReveal {
+    constructor(elements) {
+        this.elements = Array.from(elements);
+        this.observer = null;
+        this.init();
+    }
+
+    init() {
+        this.createObserver();
+        this.observeElements();
+    }
+
+    createObserver() {
+        const options = {
+            root: null,
+            rootMargin: '0px 0px -100px 0px',
+            threshold: 0.15
+        };
+
+        this.observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    this.revealElement(entry.target);
+                }
+            });
+        }, options);
+    }
+
+    observeElements() {
+        this.elements.forEach(element => {
+            this.observer.observe(element);
+        });
+    }
+
+    revealElement(element) {
+        const delay = element.dataset.revealDelay || 0;
+        
+        setTimeout(() => {
+            element.classList.add('active');
+            // Desconectar después de revelar (one-time animation)
+            this.observer.unobserve(element);
+        }, delay);
+    }
+
+    destroy() {
+        if (this.observer) {
+            this.observer.disconnect();
+        }
+    }
+}
+```
+
+
+--------------------------------------------------
+ARCHIVO: \resources\js\Modules\home\TestimonialsSlider.js
+--------------------------------------------------
+```js
+// ===============================================
+// TestimonialsSlider.js
+// ===============================================
+
+export default class TestimonialsSlider {
+    constructor(element) {
+        this.slider = element;
+        this.track = element.querySelector('[data-slider-track]');
+        this.cards = element.querySelectorAll('.testimonial-card');
+        this.prevBtn = element.querySelector('[data-testimonial-prev]');
+        this.nextBtn = element.querySelector('[data-testimonial-next]');
+        this.dotsContainer = element.querySelector('[data-testimonial-dots]');
+        
+        this.currentIndex = 0;
+        this.cardWidth = 0;
+        this.visibleCards = this.getVisibleCards();
+
+        this.init();
+    }
+
+    init() {
+        this.createDots();
+        this.calculateDimensions();
+        this.attachEventListeners();
+        this.updateSlider();
+    }
+
+    getVisibleCards() {
+        const width = window.innerWidth;
+        if (width >= 1024) return 3;
+        if (width >= 768) return 2;
+        return 1;
+    }
+
+    calculateDimensions() {
+        if (this.cards.length > 0) {
+            const card = this.cards[0];
+            const style = window.getComputedStyle(card);
+            const gap = parseInt(window.getComputedStyle(this.track).gap);
+            this.cardWidth = card.offsetWidth + gap;
+        }
+    }
+
+    createDots() {
+        const totalDots = Math.ceil(this.cards.length / this.visibleCards);
+        
+        for (let i = 0; i < totalDots; i++) {
+            const dot = document.createElement('button');
+            dot.classList.add('slider-dot');
+            if (i === 0) dot.classList.add('active');
+            dot.addEventListener('click', () => this.goToSlide(i * this.visibleCards));
+            this.dotsContainer.appendChild(dot);
+        }
+    }
+
+    attachEventListeners() {
+        this.prevBtn?.addEventListener('click', () => this.previous());
+        this.nextBtn?.addEventListener('click', () => this.next());
+
+        window.addEventListener('resize', () => {
+            this.visibleCards = this.getVisibleCards();
+            this.calculateDimensions();
+            this.updateSlider();
+        });
+    }
+
+    goToSlide(index) {
+        this.currentIndex = Math.max(0, Math.min(index, this.cards.length - this.visibleCards));
+        this.updateSlider();
+    }
+
+    next() {
+        if (this.currentIndex < this.cards.length - this.visibleCards) {
+            this.currentIndex++;
+            this.updateSlider();
+        }
+    }
+
+    previous() {
+        if (this.currentIndex > 0) {
+            this.currentIndex--;
+            this.updateSlider();
+        }
+    }
+
+    updateSlider() {
+        const offset = -this.currentIndex * this.cardWidth;
+        this.track.style.transform = `translateX(${offset}px)`;
+        
+        // Update dots
+        const dots = this.dotsContainer.querySelectorAll('.slider-dot');
+        const activeDot = Math.floor(this.currentIndex / this.visibleCards);
+        
+        dots.forEach((dot, index) => {
+            dot.classList.toggle('active', index === activeDot);
+        });
+    }
+
+    destroy() {
+        this.track.style.transform = '';
     }
 }
 ```
@@ -11629,79 +15054,41 @@ ARCHIVO: \resources\views\home.blade.php
 ```php
 @extends('layouts.app')
 
+@push('styles')
+    @vite([
+        'resources/css/home/hero.css',
+        'resources/css/home/featured.css',
+        'resources/css/home/sections.css', {{-- Aquí está todo el resto del CSS --}}
+        'resources/css/components/product-card.css'
+    ])
+@endpush
+
 @section('content')
-<div class="hero-slider">
-    <div class="slide active">
-        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1600&q=80" alt="Hero 1">
-        <div class="hero-content">
-            <span class="hero-supertitle">COLECCIÓN 2025</span>
-            <h1 class="hero-title">VELOCIDAD<br>PURA</h1>
-            <a href="{{ route('catalogo') }}" class="btn-hero">VER COLECCIÓN</a>
-        </div>
-    </div>
-    <div class="slide">
-        <img src="https://images.unsplash.com/photo-1556906781-9a412961c28c?w=1600&q=80" alt="Hero 2">
-        <div class="hero-content">
-            <span class="hero-supertitle">ESTILO URBANO</span>
-            <h1 class="hero-title">DOMINA LAS<br>CALLES</h1>
-            <a href="{{ route('catalogo') }}" class="btn-hero">COMPRAR AHORA</a>
-        </div>
-    </div>
-</div>
+    {{-- Hero Section con Slider Premium --}}
+    @include('components.home.hero-section')
 
-<section class="featured-section">
-    <div class="container">
-        <div class="featured-card reveal-up">
-            <h2 class="featured-title">El Futuro del Calzado</h2>
-            <p class="featured-text">
-                Tecnología de punta para atletas de alto rendimiento. Diseño innovador que combina estilo y funcionalidad.
-            </p>
-            
-            @if(isset($destacados) && count($destacados) > 0)
-                <div class="product-grid" style="margin-top: 50px; text-align: left;">
-                    @foreach($destacados as $prod)
-                        <div class="product-card reveal">
-                            <div class="card-img-wrapper">
-                                <a href="{{ route('producto.show', $prod->id) }}">
-                                    <img src="{{ $prod->imagen_principal }}" class="card-img">
-                                </a>
-                            </div>
-                            <div class="card-info">
-                                <h3 class="card-title">{{ $prod->nombre }}</h3>
-                                <div class="card-price">$ {{ number_format($prod->precio_base, 2) }}</div>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            @else
-                <div class="featured-stats">
-                    <div class="stat-item"><div class="stat-number">10K+</div><div class="stat-label">Clientes</div></div>
-                    <div class="stat-item"><div class="stat-number">500+</div><div class="stat-label">Productos</div></div>
-                    <div class="stat-item"><div class="stat-number">98%</div><div class="stat-label">Satisfacción</div></div>
-                </div>
-            @endif
+    {{-- Productos Destacados --}}
+    @include('components.home.featured-products', ['productos' => $destacados])
 
-            <a href="{{ route('catalogo') }}" class="btn-black" style="margin-top: 30px;">IR A LA TIENDA</a>
-        </div>
-    </div>
-</section>
+    {{-- Historia de Marca con Parallax --}}
+    @include('components.home.brand-story')
 
-<section class="categories-section">
-    <div class="container">
-        <h2 class="section-title">Compra por Categoría</h2>
-        <div class="categories-grid">
-            <a href="{{ route('catalogo', ['cat' => 'running']) }}" class="category-card reveal">
-                <div class="category-image" style="background-image: url('https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80')"></div>
-                <div class="category-overlay"><h3 class="category-name">Running</h3></div>
-            </a>
-            <a href="{{ route('catalogo', ['cat' => 'urbana']) }}" class="category-card reveal">
-                <div class="category-image" style="background-image: url('https://images.unsplash.com/photo-1556906781-9a412961c28c?w=600&q=80')"></div>
-                <div class="category-overlay"><h3 class="category-name">Urbana</h3></div>
-            </a>
-        </div>
-    </div>
-</section>
+    {{-- Categorías con Hover Effects --}}
+    @include('components.home.category-showcase')
+
+    {{-- Testimonios Animados --}}
+    @include('components.home.testimonials')
+
+    {{-- Newsletter con Animación --}}
+    @include('components.home.newsletter')
+
+    {{-- Instagram Feed --}}
+    @include('components.home.instagram-feed')
 @endsection
+
+@push('scripts')
+    @vite('resources/js/modules/Home.js')
+@endpush
 ```
 
 
@@ -12705,6 +16092,1169 @@ ARCHIVO: \resources\views\cliente\wishlist.blade.php
         </div>
     @endif
 @endsection
+```
+
+
+--------------------------------------------------
+ARCHIVO: \resources\views\components\home\brand-story.blade.php
+--------------------------------------------------
+```php
+<section class="brand-story-section" id="story">
+    <div class="brand-story-container">
+        <div class="story-content" data-reveal="fade-right">
+            <span class="story-label">NUESTRA FILOSOFÍA</span>
+            <h2 class="story-title">Diseñado para <br>los que nunca <br>se detienen</h2>
+            
+            <div class="story-text">
+                <p>
+                    En <strong>NEXSTEP</strong>, creemos que cada paso cuenta. Desde 2020, hemos redefinido 
+                    el concepto de calzado premium combinando tecnología de vanguardia con diseño urbano 
+                    contemporáneo.
+                </p>
+                <p>
+                    Nuestra misión es simple: crear productos que no solo se vean increíbles, sino que 
+                    impulsen tu rendimiento al máximo. Cada par está diseñado con materiales sostenibles 
+                    y probado por atletas profesionales.
+                </p>
+            </div>
+
+            <div class="story-features">
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                            <path d="M16 4v24M8 12l8-8 8 8M8 20l8 8 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="feature-content">
+                        <h4>Innovación Constante</h4>
+                        <p>Tecnología que evoluciona contigo</p>
+                    </div>
+                </div>
+
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                            <path d="M16 28c6.627 0 12-5.373 12-12S22.627 4 16 4 4 9.373 4 16s5.373 12 12 12z" stroke="currentColor" stroke-width="2"/>
+                            <path d="M12 16l3 3 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="feature-content">
+                        <h4>Calidad Garantizada</h4>
+                        <p>2 años de garantía en todos los productos</p>
+                    </div>
+                </div>
+
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                            <path d="M16 4l4 8 8 4-8 4-4 8-4-8-8-4 8-4 4-8z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div class="feature-content">
+                        <h4>Sostenibilidad</h4>
+                        <p>100% materiales reciclables y renovables</p>
+                    </div>
+                </div>
+            </div>
+
+            <a href="{{ route('soporte') }}" class="btn-story">
+                CONOCE MÁS SOBRE NOSOTROS
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M4 10h12m0 0l-4-4m4 4l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </a>
+        </div>
+
+        <div class="story-media" data-reveal="fade-left">
+            <div class="media-grid">
+                <div class="media-item media-large" data-parallax data-speed="0.3">
+                    <img src="https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=800&q=90" 
+                         alt="NEXSTEP Craftsmanship" 
+                         loading="lazy">
+                </div>
+                <div class="media-item media-small" data-parallax data-speed="0.5">
+                    <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=600&q=90" 
+                         alt="NEXSTEP Design" 
+                         loading="lazy">
+                </div>
+                <div class="media-item media-small" data-parallax data-speed="0.4">
+                    <img src="https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&q=90" 
+                         alt="NEXSTEP Innovation" 
+                         loading="lazy">
+                </div>
+            </div>
+
+            {{-- Decorative Elements --}}
+            <div class="story-decoration">
+                <div class="decoration-circle" data-parallax data-speed="0.2"></div>
+                <div class="decoration-line" data-parallax data-speed="0.6"></div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Floating Stats --}}
+    <div class="floating-stats">
+        <div class="floating-stat" data-reveal="zoom-in" data-reveal-delay="0">
+            <div class="stat-value" data-counter data-target="50000">0</div>
+            <div class="stat-text">Pares vendidos</div>
+        </div>
+        <div class="floating-stat" data-reveal="zoom-in" data-reveal-delay="100">
+            <div class="stat-value" data-counter data-target="120">0</div>
+            <div class="stat-text">Países alcanzados</div>
+        </div>
+        <div class="floating-stat" data-reveal="zoom-in" data-reveal-delay="200">
+            <div class="stat-value" data-counter data-target="4.9">0</div>
+            <div class="stat-text">Rating promedio</div>
+        </div>
+    </div>
+</section>
+```
+
+
+--------------------------------------------------
+ARCHIVO: \resources\views\components\home\category-showcase.blade.php
+--------------------------------------------------
+```php
+<section class="category-showcase" id="categories">
+    <div class="container">
+        @include('components.ui.section-header', [
+            'label' => 'EXPLORA POR ESTILO',
+            'title' => 'Encuentra tu match perfecto',
+            'description' => 'Cada categoría está diseñada para un propósito específico. Elige el que mejor se adapte a tu estilo de vida'
+        ])
+
+        <div class="categories-grid">
+            {{-- Running --}}
+            <article class="category-card category-large" data-reveal="fade-up" data-reveal-delay="0">
+                <a href="{{ route('catalogo', ['cat' => 'running']) }}" class="category-link">
+                    <div class="category-media">
+                        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1200&q=90" 
+                             alt="Running Collection" 
+                             class="category-image"
+                             loading="lazy">
+                        <div class="category-overlay"></div>
+                    </div>
+                    <div class="category-content">
+                        <span class="category-label">PERFORMANCE</span>
+                        <h3 class="category-title">Running Elite</h3>
+                        <p class="category-description">
+                            Tecnología de absorción de impacto y máxima tracción para carreras de alto rendimiento
+                        </p>
+                        <div class="category-features">
+                            <span class="feature-tag">Amortiguación avanzada</span>
+                            <span class="feature-tag">Peso ultraligero</span>
+                            <span class="feature-tag">Transpirable</span>
+                        </div>
+                        <div class="category-cta">
+                            <span class="cta-text">EXPLORAR</span>
+                            <svg class="cta-icon" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                <path d="M5 12h14m0 0l-6-6m6 6l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                </a>
+            </article>
+
+            {{-- Urban --}}
+            <article class="category-card category-large" data-reveal="fade-up" data-reveal-delay="100">
+                <a href="{{ route('catalogo', ['cat' => 'urbana']) }}" class="category-link">
+                    <div class="category-media">
+                        <img src="https://images.unsplash.com/photo-1556906781-9a412961c28c?w=1200&q=90" 
+                             alt="Urban Collection" 
+                             class="category-image"
+                             loading="lazy">
+                        <div class="category-overlay"></div>
+                    </div>
+                    <div class="category-content">
+                        <span class="category-label">LIFESTYLE</span>
+                        <h3 class="category-title">Street Urban</h3>
+                        <p class="category-description">
+                            Estilo contemporáneo que define tendencias. Diseño audaz para la ciudad moderna
+                        </p>
+                        <div class="category-features">
+                            <span class="feature-tag">Diseño exclusivo</span>
+                            <span class="feature-tag">Comodidad total</span>
+                            <span class="feature-tag">Versatilidad</span>
+                        </div>
+                        <div class="category-cta">
+                            <span class="cta-text">EXPLORAR</span>
+                            <svg class="cta-icon" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                <path d="M5 12h14m0 0l-6-6m6 6l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                </a>
+            </article>
+
+            {{-- Training --}}
+            <article class="category-card category-medium" data-reveal="fade-up" data-reveal-delay="200">
+                <a href="{{ route('catalogo', ['cat' => 'training']) }}" class="category-link">
+                    <div class="category-media">
+                        <img src="https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=800&q=90" 
+                             alt="Training Collection" 
+                             class="category-image"
+                             loading="lazy">
+                        <div class="category-overlay"></div>
+                    </div>
+                    <div class="category-content">
+                        <span class="category-label">FITNESS</span>
+                        <h3 class="category-title">Training Pro</h3>
+                        <p class="category-description">Estabilidad y soporte para entrenamientos intensos</p>
+                        <div class="category-cta">
+                            <span class="cta-text">VER MÁS</span>
+                            <svg class="cta-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M4 10h12m0 0l-4-4m4 4l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                </a>
+            </article>
+
+            {{-- Basketball --}}
+            <article class="category-card category-medium" data-reveal="fade-up" data-reveal-delay="250">
+                <a href="{{ route('catalogo', ['cat' => 'basketball']) }}" class="category-link">
+                    <div class="category-media">
+                        <img src="https://images.unsplash.com/photo-1515396800500-a00145f9d0bf?w=800&q=90" 
+                             alt="Basketball Collection" 
+                             class="category-image"
+                             loading="lazy">
+                        <div class="category-overlay"></div>
+                    </div>
+                    <div class="category-content">
+                        <span class="category-label">SPORT</span>
+                        <h3 class="category-title">Basketball</h3>
+                        <p class="category-description">Máximo soporte de tobillo y tracción explosiva</p>
+                        <div class="category-cta">
+                            <span class="cta-text">VER MÁS</span>
+                            <svg class="cta-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M4 10h12m0 0l-4-4m4 4l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                </a>
+            </article>
+
+            {{-- Limited Edition --}}
+            <article class="category-card category-medium" data-reveal="fade-up" data-reveal-delay="300">
+                <a href="{{ route('catalogo', ['cat' => 'limited']) }}" class="category-link">
+                    <div class="category-media">
+                        <img src="https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=800&q=90" 
+                             alt="Limited Edition" 
+                             class="category-image"
+                             loading="lazy">
+                        <div class="category-overlay"></div>
+                    </div>
+                    <div class="category-content">
+                        <span class="category-label category-label-special">EXCLUSIVO</span>
+                        <h3 class="category-title">Limited Edition</h3>
+                        <p class="category-description">Colecciones únicas y ediciones limitadas</p>
+                        <div class="category-badge">NUEVO</div>
+                        <div class="category-cta">
+                            <span class="cta-text">DESCUBRIR</span>
+                            <svg class="cta-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M4 10h12m0 0l-4-4m4 4l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                    </div>
+                </a>
+            </article>
+        </div>
+    </div>
+</section>
+```
+
+
+--------------------------------------------------
+ARCHIVO: \resources\views\components\home\featured-products.blade.php
+--------------------------------------------------
+```php
+<section class="featured-section" id="featured">
+    <div class="featured-background">
+        <div class="featured-gradient"></div>
+    </div>
+
+    <div class="container">
+        @include('components.ui.section-header', [
+            'label' => 'LO MÁS VENDIDO',
+            'title' => 'Productos Destacados',
+            'description' => 'Descubre nuestra selección exclusiva de calzado premium que está marcando tendencia'
+        ])
+
+        @if(isset($productos) && $productos->count() > 0)
+            <div class="featured-grid" data-featured-grid>
+                @foreach($productos as $index => $producto)
+                    @include('components.ui.product-card', [
+                        'producto' => $producto,
+                        'index' => $index,
+                        'featured' => true
+                    ])
+                @endforeach
+            </div>
+
+            <div class="featured-cta" data-reveal="fade-up">
+                <a href="{{ route('catalogo') }}" class="btn-featured">
+                    VER TODA LA COLECCIÓN
+                    <svg class="btn-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M4 10h12m0 0l-4-4m4 4l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </a>
+            </div>
+        @else
+            {{-- Fallback si no hay productos --}}
+            <div class="featured-stats-wrapper" data-reveal="fade-up">
+                <div class="featured-stats">
+                    <div class="stat-item" data-counter>
+                        <div class="stat-number" data-target="10000">0</div>
+                        <div class="stat-label">Clientes Satisfechos</div>
+                        <div class="stat-description">En todo el mundo</div>
+                    </div>
+                    <div class="stat-item" data-counter>
+                        <div class="stat-number" data-target="500">0</div>
+                        <div class="stat-label">Productos Premium</div>
+                        <div class="stat-description">Siempre disponibles</div>
+                    </div>
+                    <div class="stat-item" data-counter>
+                        <div class="stat-number" data-target="98">0</div>
+                        <div class="stat-label">% Satisfacción</div>
+                        <div class="stat-description">Garantía total</div>
+                    </div>
+                    <div class="stat-item" data-counter>
+                        <div class="stat-number" data-target="24">0</div>
+                        <div class="stat-label">Horas de Envío</div>
+                        <div class="stat-description">Entrega rápida</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="featured-cta" data-reveal="fade-up">
+                <a href="{{ route('catalogo') }}" class="btn-featured">
+                    EXPLORAR CATÁLOGO COMPLETO
+                    <svg class="btn-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <path d="M4 10h12m0 0l-4-4m4 4l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </a>
+            </div>
+        @endif
+    </div>
+</section>
+```
+
+
+--------------------------------------------------
+ARCHIVO: \resources\views\components\home\hero-section.blade.php
+--------------------------------------------------
+```php
+<section class="hero-section" id="heroSection">
+    <div class="hero-slider" data-hero-slider>
+        {{-- Slide 1 --}}
+        <div class="hero-slide active" data-slide="1">
+            <div class="hero-bg">
+                <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1920&q=90" 
+                     alt="Colección 2025" 
+                     class="hero-image">
+            </div>
+            <div class="hero-overlay"></div>
+            <div class="hero-content-wrapper">
+                <div class="container">
+                    <div class="hero-content" data-reveal="fade-up">
+                        <span class="hero-label" data-reveal-delay="100">SPRING/SUMMER 2025</span>
+                        <h1 class="hero-title" data-reveal-delay="200">
+                            <span class="title-line">VELOCIDAD</span>
+                            <span class="title-line">REDEFINIDA</span>
+                        </h1>
+                        <p class="hero-description" data-reveal-delay="300">
+                            Tecnología de vanguardia que rompe barreras. Diseño que inspira movimiento.
+                        </p>
+                        <div class="hero-actions" data-reveal-delay="400">
+                            <a href="{{ route('catalogo') }}" class="btn-hero btn-hero-primary">
+                                EXPLORAR COLECCIÓN
+                                <svg class="btn-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M4 10h12m0 0l-4-4m4 4l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </a>
+                            <a href="#featured" class="btn-hero btn-hero-secondary">
+                                VER DESTACADOS
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Slide 2 --}}
+        <div class="hero-slide" data-slide="2">
+            <div class="hero-bg">
+                <img src="https://images.unsplash.com/photo-1556906781-9a412961c28c?w=1920&q=90" 
+                     alt="Estilo Urbano" 
+                     class="hero-image">
+            </div>
+            <div class="hero-overlay"></div>
+            <div class="hero-content-wrapper">
+                <div class="container">
+                    <div class="hero-content" data-reveal="fade-up">
+                        <span class="hero-label" data-reveal-delay="100">URBAN COLLECTION</span>
+                        <h1 class="hero-title" data-reveal-delay="200">
+                            <span class="title-line">DOMINA</span>
+                            <span class="title-line">LAS CALLES</span>
+                        </h1>
+                        <p class="hero-description" data-reveal-delay="300">
+                            Estilo streetwear que define tu identidad. Comodidad sin compromisos.
+                        </p>
+                        <div class="hero-actions" data-reveal-delay="400">
+                            <a href="{{ route('catalogo', ['cat' => 'urbana']) }}" class="btn-hero btn-hero-primary">
+                                COMPRAR AHORA
+                                <svg class="btn-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M4 10h12m0 0l-4-4m4 4l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </a>
+                            <a href="#categories" class="btn-hero btn-hero-secondary">
+                                VER CATEGORÍAS
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Slide 3 --}}
+        <div class="hero-slide" data-slide="3">
+            <div class="hero-bg">
+                <img src="https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=1920&q=90" 
+                     alt="Performance Elite" 
+                     class="hero-image">
+            </div>
+            <div class="hero-overlay"></div>
+            <div class="hero-content-wrapper">
+                <div class="container">
+                    <div class="hero-content" data-reveal="fade-up">
+                        <span class="hero-label" data-reveal-delay="100">ELITE PERFORMANCE</span>
+                        <h1 class="hero-title" data-reveal-delay="200">
+                            <span class="title-line">SUPERA TUS</span>
+                            <span class="title-line">LÍMITES</span>
+                        </h1>
+                        <p class="hero-description" data-reveal-delay="300">
+                            Ingeniería de precisión para atletas exigentes. Rendimiento sin igual.
+                        </p>
+                        <div class="hero-actions" data-reveal-delay="400">
+                            <a href="{{ route('catalogo', ['cat' => 'running']) }}" class="btn-hero btn-hero-primary">
+                                DESCUBRIR MÁS
+                                <svg class="btn-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M4 10h12m0 0l-4-4m4 4l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </a>
+                            <a href="#story" class="btn-hero btn-hero-secondary">
+                                NUESTRA HISTORIA
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Controles del Slider --}}
+    <div class="hero-controls">
+        <div class="container">
+            <button class="hero-nav hero-nav-prev" data-slide-prev aria-label="Anterior">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+            <div class="hero-indicators" data-indicators>
+                <button class="indicator active" data-slide-to="1" aria-label="Slide 1"></button>
+                <button class="indicator" data-slide-to="2" aria-label="Slide 2"></button>
+                <button class="indicator" data-slide-to="3" aria-label="Slide 3"></button>
+            </div>
+            <button class="hero-nav hero-nav-next" data-slide-next aria-label="Siguiente">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    {{-- Scroll Indicator --}}
+    <div class="scroll-indicator" data-scroll-indicator>
+        <div class="scroll-mouse">
+            <div class="scroll-wheel"></div>
+        </div>
+        <span class="scroll-text">Scroll para explorar</span>
+    </div>
+</section>
+```
+
+
+--------------------------------------------------
+ARCHIVO: \resources\views\components\home\instagram-feed.blade.php
+--------------------------------------------------
+```php
+<section class="instagram-section">
+    <div class="container">
+        <div class="instagram-header" data-reveal="fade-up">
+            <div class="header-content">
+                <span class="instagram-label">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                    </svg>
+                    SÍGUENOS EN INSTAGRAM
+                </span>
+                <h2 class="instagram-title">#NEXSTEPSTYLE</h2>
+                <p class="instagram-description">
+                    Únete a nuestra comunidad y comparte tu estilo usando <strong>#NEXSTEPSTYLE</strong>
+                </p>
+            </div>
+            <a href="https://instagram.com/nexstep" target="_blank" class="instagram-follow-btn">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M10 1.802c2.67 0 2.987.01 4.042.059 2.71.123 3.976 1.409 4.099 4.099.048 1.054.057 1.37.057 4.04 0 2.672-.01 2.988-.057 4.042-.124 2.687-1.387 3.975-4.1 4.099-1.054.048-1.37.058-4.041.058-2.67 0-2.987-.01-4.04-.058-2.717-.124-3.977-1.416-4.1-4.1-.048-1.054-.058-1.37-.058-4.041 0-2.67.01-2.986.058-4.04.124-2.69 1.387-3.977 4.1-4.1 1.054-.048 1.37-.058 4.04-.058zM10 0C7.284 0 6.944.012 5.877.06 2.246.227.228 2.242.06 5.877.01 6.944 0 7.284 0 10s.012 3.057.06 4.123c.167 3.632 2.182 5.65 5.817 5.817 1.067.048 1.407.06 4.123.06s3.057-.012 4.123-.06c3.629-.167 5.652-2.182 5.816-5.817.05-1.066.061-1.407.061-4.123s-.012-3.056-.06-4.122C19.773 2.249 17.756.228 14.123.06 13.057.01 12.716 0 10 0zm0 4.865a5.135 5.135 0 100 10.27 5.135 5.135 0 000-10.27zm0 8.468a3.333 3.333 0 110-6.666 3.333 3.333 0 010 6.666zm5.338-9.87a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4z"/>
+                </svg>
+                <span>Seguir @nexstep</span>
+            </a>
+        </div>
+
+        <div class="instagram-grid" data-instagram-grid>
+            {{-- Post 1 --}}
+            <article class="instagram-post" data-reveal="zoom-in" data-reveal-delay="0">
+                <a href="https://instagram.com/p/example1" target="_blank" class="post-link">
+                    <div class="post-image-wrapper">
+                        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=90" 
+                             alt="Instagram Post" 
+                             class="post-image"
+                             loading="lazy">
+                        <div class="post-overlay">
+                            <div class="post-stats">
+                                <div class="stat">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                    </svg>
+                                    <span>2.4K</span>
+                                </div>
+                                <div class="stat">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/>
+                                    </svg>
+                                    <span>186</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </article>
+
+            {{-- Post 2 --}}
+            <article class="instagram-post" data-reveal="zoom-in" data-reveal-delay="50">
+                <a href="https://instagram.com/p/example2" target="_blank" class="post-link">
+                    <div class="post-image-wrapper">
+                        <img src="https://images.unsplash.com/photo-1556906781-9a412961c28c?w=600&q=90" 
+                             alt="Instagram Post" 
+                             class="post-image"
+                             loading="lazy">
+                        <div class="post-overlay">
+                            <div class="post-stats">
+                                <div class="stat">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                    </svg>
+                                    <span>3.1K</span>
+                                </div>
+                                <div class="stat">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/>
+                                    </svg>
+                                    <span>245</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </article>
+
+            {{-- Post 3 --}}
+            <article class="instagram-post" data-reveal="zoom-in" data-reveal-delay="100">
+                <a href="https://instagram.com/p/example3" target="_blank" class="post-link">
+                    <div class="post-image-wrapper">
+                        <img src="https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=600&q=90" 
+                             alt="Instagram Post" 
+                             class="post-image"
+                             loading="lazy">
+                        <div class="post-overlay">
+                            <div class="post-stats">
+                                <div class="stat">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                    </svg>
+                                    <span>1.8K</span>
+                                </div>
+                                <div class="stat">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/>
+                                    </svg>
+                                    <span>152</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </article>
+
+            {{-- Post 4 --}}
+            <article class="instagram-post" data-reveal="zoom-in" data-reveal-delay="150">
+                <a href="https://instagram.com/p/example4" target="_blank" class="post-link">
+                    <div class="post-image-wrapper">
+                        <img src="https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=600&q=90" 
+                             alt="Instagram Post" 
+                             class="post-image"
+                             loading="lazy">
+                        <div class="post-overlay">
+                            <div class="post-stats">
+                                <div class="stat">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                    </svg>
+                                    <span>2.9K</span>
+                                </div>
+                                <div class="stat">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/>
+                                    </svg>
+                                    <span>203</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </article>
+
+            {{-- Post 5 --}}
+            <article class="instagram-post" data-reveal="zoom-in" data-reveal-delay="200">
+                <a href="https://instagram.com/p/example5" target="_blank" class="post-link">
+                    <div class="post-image-wrapper">
+                        <img src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=600&q=90" 
+                             alt="Instagram Post" 
+                             class="post-image"
+                             loading="lazy">
+                        <div class="post-overlay">
+                            <div class="post-stats">
+                                <div class="stat">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                    </svg>
+                                    <span>3.5K</span>
+                                </div>
+                                <div class="stat">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/>
+                                    </svg>
+                                    <span>289</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </article>
+
+            {{-- Post 6 --}}
+            <article class="instagram-post" data-reveal="zoom-in" data-reveal-delay="250">
+                <a href="https://instagram.com/p/example6" target="_blank" class="post-link">
+                    <div class="post-image-wrapper">
+                        <img src="https://images.unsplash.com/photo-1549298916-b41d501d3772?w=600&q=90" 
+                             alt="Instagram Post" 
+                             class="post-image"
+                             loading="lazy">
+                        <div class="post-overlay">
+                            <div class="post-stats">
+                                <div class="stat">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                    </svg>
+                                    <span>2.2K</span>
+                                </div>
+                                <div class="stat">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/>
+                                    </svg>
+                                    <span>178</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </article>
+        </div>
+    </div>
+</section>
+```
+
+
+--------------------------------------------------
+ARCHIVO: \resources\views\components\home\newsletter.blade.php
+--------------------------------------------------
+```php
+<section class="newsletter-section">
+    <div class="newsletter-container">
+        <div class="newsletter-decoration">
+            <div class="decoration-blob decoration-blob-1"></div>
+            <div class="decoration-blob decoration-blob-2"></div>
+            <div class="decoration-grid"></div>
+        </div>
+
+        <div class="newsletter-content" data-reveal="zoom-in">
+            <div class="newsletter-icon">
+                <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+                    <path d="M8 16h48v32H8V16z" stroke="currentColor" stroke-width="2"/>
+                    <path d="M8 16l24 16 24-16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+
+            <h2 class="newsletter-title">
+                Únete a la comunidad <span class="title-highlight">NEXSTEP</span>
+            </h2>
+            
+            <p class="newsletter-description">
+                Sé el primero en conocer nuestros lanzamientos exclusivos, ofertas especiales y 
+                recibe <strong>15% de descuento</strong> en tu primera compra.
+            </p>
+
+            <form class="newsletter-form" data-newsletter-form action="#" method="POST">
+                @csrf
+                <div class="form-wrapper">
+                    <div class="input-group">
+                        <svg class="input-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M2.5 5h15v10h-15V5z" stroke="currentColor" stroke-width="1.5"/>
+                            <path d="M2.5 5l7.5 5 7.5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <input 
+                            type="email" 
+                            name="email" 
+                            placeholder="tu@email.com" 
+                            class="newsletter-input"
+                            required
+                            aria-label="Email">
+                    </div>
+                    <button type="submit" class="newsletter-submit">
+                        <span class="btn-text">Suscribirse</span>
+                        <svg class="btn-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M4 10h12m0 0l-4-4m4 4l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="form-footer">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="acepta_terminos" required>
+                        <span class="checkbox-text">
+                            Acepto recibir comunicaciones comerciales y la 
+                            <a href="{{ route('soporte') }}#privacidad">política de privacidad</a>
+                        </span>
+                    </label>
+                </div>
+
+                {{-- Mensaje de Éxito --}}
+                <div class="form-message form-success" data-success-message style="display: none;">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm-1-11l4 4-4 4-1.5-1.5L9 12l-1.5-1.5L9 9z"/>
+                    </svg>
+                    ¡Gracias por suscribirte! Revisa tu email para confirmar.
+                </div>
+
+                {{-- Mensaje de Error --}}
+                <div class="form-message form-error" data-error-message style="display: none;">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9 9h2v4H9V9zm0-4h2v2H9V5z"/>
+                    </svg>
+                    Hubo un error. Por favor intenta nuevamente.
+                </div>
+            </form>
+
+            <div class="newsletter-benefits">
+                <div class="benefit-item" data-reveal="fade-up" data-reveal-delay="100">
+                    <svg class="benefit-icon" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Lanzamientos exclusivos</span>
+                </div>
+                <div class="benefit-item" data-reveal="fade-up" data-reveal-delay="200">
+                    <svg class="benefit-icon" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Acceso anticipado</span>
+                </div>
+                <div class="benefit-item" data-reveal="fade-up" data-reveal-delay="300">
+                    <svg class="benefit-icon" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Ofertas especiales</span>
+                </div>
+            </div>
+
+            <div class="newsletter-social" data-reveal="fade-up" data-reveal-delay="400">
+                <p class="social-title">Síguenos en redes sociales</p>
+                <div class="social-links">
+                    <a href="#" class="social-link" aria-label="Instagram">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                        </svg>
+                    </a>
+                    <a href="#" class="social-link" aria-label="Facebook">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                        </svg>
+                    </a>
+                    <a href="#" class="social-link" aria-label="Twitter">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
+                        </svg>
+                    </a>
+                    <a href="#" class="social-link" aria-label="YouTube">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+```
+
+
+--------------------------------------------------
+ARCHIVO: \resources\views\components\home\testimonials.blade.php
+--------------------------------------------------
+```php
+<section class="testimonials-section">
+    <div class="testimonials-background"></div>
+    
+    <div class="container">
+        @include('components.ui.section-header', [
+            'label' => 'TESTIMONIOS',
+            'title' => 'Lo que dicen nuestros clientes',
+            'description' => 'Miles de atletas y entusiastas del streetwear confían en NEXSTEP'
+        ])
+
+        <div class="testimonials-slider" data-testimonials-slider>
+            <div class="testimonials-track" data-slider-track>
+                {{-- Testimonio 1 --}}
+                <article class="testimonial-card">
+                    <div class="testimonial-rating">
+                        @for($i = 0; $i < 5; $i++)
+                            <svg class="star-icon" width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M10 0l2.39 7.35h7.73l-6.26 4.55 2.39 7.35L10 14.7l-6.25 4.55 2.39-7.35L0 7.35h7.73L10 0z"/>
+                            </svg>
+                        @endfor
+                    </div>
+                    
+                    <blockquote class="testimonial-quote">
+                        "Las mejores zapatillas que he usado. La comodidad es increíble y el diseño es simplemente espectacular. 
+                        Después de 6 meses de uso intensivo siguen como nuevas."
+                    </blockquote>
+
+                    <div class="testimonial-author">
+                        <div class="author-avatar">
+                            <img src="https://i.pravatar.cc/150?img=12" alt="Carlos Mendoza" loading="lazy">
+                        </div>
+                        <div class="author-info">
+                            <div class="author-name">Carlos Mendoza</div>
+                            <div class="author-role">Maratonista Profesional</div>
+                        </div>
+                    </div>
+
+                    <div class="testimonial-product">
+                        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=80&q=80" alt="Producto">
+                        <span>NEXSTEP Runner Pro</span>
+                    </div>
+                </article>
+
+                {{-- Testimonio 2 --}}
+                <article class="testimonial-card">
+                    <div class="testimonial-rating">
+                        @for($i = 0; $i < 5; $i++)
+                            <svg class="star-icon" width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M10 0l2.39 7.35h7.73l-6.26 4.55 2.39 7.35L10 14.7l-6.25 4.55 2.39-7.35L0 7.35h7.73L10 0z"/>
+                            </svg>
+                        @endfor
+                    </div>
+                    
+                    <blockquote class="testimonial-quote">
+                        "El estilo urbano que buscaba. Perfectas para el día a día y súper cómodas. 
+                        He recibido muchos cumplidos por ellas. 100% recomendadas."
+                    </blockquote>
+
+                    <div class="testimonial-author">
+                        <div class="author-avatar">
+                            <img src="https://i.pravatar.cc/150?img=45" alt="María García" loading="lazy">
+                        </div>
+                        <div class="author-info">
+                            <div class="author-name">María García</div>
+                            <div class="author-role">Diseñadora Gráfica</div>
+                        </div>
+                    </div>
+
+                    <div class="testimonial-product">
+                        <img src="https://images.unsplash.com/photo-1556906781-9a412961c28c?w=80&q=80" alt="Producto">
+                        <span>NEXSTEP Urban Classic</span>
+                    </div>
+                </article>
+
+                {{-- Testimonio 3 --}}
+                <article class="testimonial-card">
+                    <div class="testimonial-rating">
+                        @for($i = 0; $i < 5; $i++)
+                            <svg class="star-icon" width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M10 0l2.39 7.35h7.73l-6.26 4.55 2.39 7.35L10 14.7l-6.25 4.55 2.39-7.35L0 7.35h7.73L10 0z"/>
+                            </svg>
+                        @endfor
+                    </div>
+                    
+                    <blockquote class="testimonial-quote">
+                        "Calidad premium a un precio justo. El soporte de tobillo es excelente para mis entrenamientos de crossfit. 
+                        La inversión valió totalmente la pena."
+                    </blockquote>
+
+                    <div class="testimonial-author">
+                        <div class="author-avatar">
+                            <img src="https://i.pravatar.cc/150?img=33" alt="Roberto Sánchez" loading="lazy">
+                        </div>
+                        <div class="author-info">
+                            <div class="author-name">Roberto Sánchez</div>
+                            <div class="author-role">Entrenador Personal</div>
+                        </div>
+                    </div>
+
+                    <div class="testimonial-product">
+                        <img src="https://images.unsplash.com/photo-1608231387042-66d1773070a5?w=80&q=80" alt="Producto">
+                        <span>NEXSTEP Training Elite</span>
+                    </div>
+                </article>
+
+                {{-- Testimonio 4 --}}
+                <article class="testimonial-card">
+                    <div class="testimonial-rating">
+                        @for($i = 0; $i < 5; $i++)
+                            <svg class="star-icon" width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M10 0l2.39 7.35h7.73l-6.26 4.55 2.39 7.35L10 14.7l-6.25 4.55 2.39-7.35L0 7.35h7.73L10 0z"/>
+                            </svg>
+                        @endfor
+                    </div>
+                    
+                    <blockquote class="testimonial-quote">
+                        "Llevo años comprando calzado deportivo y estos son los mejores. 
+                        La atención al detalle es impresionante y la comodidad no tiene comparación."
+                    </blockquote>
+
+                    <div class="testimonial-author">
+                        <div class="author-avatar">
+                            <img src="https://i.pravatar.cc/150?img=27" alt="Ana Rodríguez" loading="lazy">
+                        </div>
+                        <div class="author-info">
+                            <div class="author-name">Ana Rodríguez</div>
+                            <div class="author-role">Influencer Fitness</div>
+                        </div>
+                    </div>
+
+                    <div class="testimonial-product">
+                        <img src="https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=80&q=80" alt="Producto">
+                        <span>NEXSTEP Limited Gold</span>
+                    </div>
+                </article>
+            </div>
+
+            {{-- Controles --}}
+            <div class="testimonials-controls">
+                <button class="slider-btn slider-prev" data-testimonial-prev aria-label="Anterior">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M15 18l-6-6 6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                <div class="slider-dots" data-testimonial-dots></div>
+                <button class="slider-btn slider-next" data-testimonial-next aria-label="Siguiente">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M9 18l6-6-6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        {{-- Trust Badges --}}
+        <div class="trust-badges" data-reveal="fade-up">
+            <div class="trust-badge">
+                <svg class="trust-icon" width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <path d="M16 4l-8 4v6c0 8 8 14 8 14s8-6 8-14V8l-8-4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M12 16l3 3 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <div class="trust-text">
+                    <strong>Compra Segura</strong>
+                    <span>Protección al comprador</span>
+                </div>
+            </div>
+            <div class="trust-badge">
+                <svg class="trust-icon" width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <path d="M4 16h24M4 8h24M4 24h24" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <div class="trust-text">
+                    <strong>Envío Express</strong>
+                    <span>24-48 horas</span>
+                </div>
+            </div>
+            <div class="trust-badge">
+                <svg class="trust-icon" width="32" height="32" viewBox="0 0 32 32" fill="none">
+                    <path d="M16 28c6.627 0 12-5.373 12-12S22.627 4 16 4 4 9.373 4 16s5.373 12 12 12z" stroke="currentColor" stroke-width="2"/>
+                    <path d="M16 12v4l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <div class="trust-text">
+                    <strong>Devoluciones</strong>
+                    <span>30 días sin preguntas</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+```
+
+
+--------------------------------------------------
+ARCHIVO: \resources\views\components\ui\product-card.blade.php
+--------------------------------------------------
+```php
+<article class="product-card {{ $featured ?? false ? 'product-card-featured' : '' }}" 
+         data-reveal="fade-up" 
+         data-reveal-delay="{{ ($index ?? 0) * 100 }}">
+    
+    <div class="product-image-wrapper">
+        <a href="{{ route('producto.show', $producto->id) }}" class="product-link">
+            <div class="product-image-container">
+                <img src="{{ $producto->imagen_principal }}" 
+                     alt="{{ $producto->nombre }}" 
+                     class="product-image"
+                     loading="lazy">
+                
+                {{-- Imagen Hover (si existe segunda imagen) --}}
+                @if($producto->imagenes && $producto->imagenes->count() > 1)
+                    <img src="{{ $producto->imagenes[1]->url ?? $producto->imagen_principal }}" 
+                         alt="{{ $producto->nombre }}" 
+                         class="product-image-hover"
+                         loading="lazy">
+                @endif
+            </div>
+
+            {{-- Badges --}}
+            <div class="product-badges">
+                @if($producto->es_nuevo ?? false)
+                    <span class="badge badge-new">NUEVO</span>
+                @endif
+                @if($producto->descuento ?? false)
+                    <span class="badge badge-sale">-{{ $producto->descuento }}%</span>
+                @endif
+                @if($producto->stock_bajo ?? false)
+                    <span class="badge badge-stock">ÚLTIMAS UNIDADES</span>
+                @endif
+            </div>
+        </a>
+
+        {{-- Quick Actions --}}
+        <div class="product-actions">
+            <button class="action-btn" 
+                    data-wishlist-toggle 
+                    data-product-id="{{ $producto->id }}"
+                    aria-label="Agregar a favoritos">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor">
+                    <path d="M10 18.35l-1.45-1.32C3.4 12.36 0 9.28 0 5.5 0 2.42 2.42 0 5.5 0 7.24 0 8.91.81 10 2.09 11.09.81 12.76 0 14.5 0 17.58 0 20 2.42 20 5.5c0 3.78-3.4 6.86-8.55 11.54L10 18.35z"/>
+                </svg>
+            </button>
+            <button class="action-btn" 
+                    data-quick-view 
+                    data-product-id="{{ $producto->id }}"
+                    aria-label="Vista rápida">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor">
+                    <path d="M1 10s3-7 9-7 9 7 9 7-3 7-9 7-9-7-9-7z"/>
+                    <circle cx="10" cy="10" r="3"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <div class="product-info">
+        <div class="product-category">
+            {{ $producto->categoria->nombre ?? 'Calzado' }}
+        </div>
+        
+        <h3 class="product-title">
+            <a href="{{ route('producto.show', $producto->id) }}">
+                {{ $producto->nombre }}
+            </a>
+        </h3>
+
+        @if($producto->descripcion_corta ?? false)
+            <p class="product-description">
+                {{ Str::limit($producto->descripcion_corta, 60) }}
+            </p>
+        @endif
+
+        <div class="product-footer">
+            <div class="product-price">
+                @if($producto->precio_anterior ?? false)
+                    <span class="price-original">${{ number_format($producto->precio_anterior, 2) }}</span>
+                @endif
+                <span class="price-current">${{ number_format($producto->precio_base, 2) }}</span>
+            </div>
+
+            {{-- Variantes de Color --}}
+            @if($producto->variantes && $producto->variantes->count() > 0)
+                <div class="product-colors">
+                    @foreach($producto->variantes->unique('color')->take(4) as $variante)
+                        <span class="color-dot" 
+                              @style(['background-color' => $variante->color_hex ?? '#000'])
+                              title="{{ $variante->color ?? 'Color' }}"></span>
+                    @endforeach
+                    @if($producto->variantes->unique('color')->count() > 4)
+                        <span class="color-more">+{{ $producto->variantes->unique('color')->count() - 4 }}</span>
+                    @endif
+                </div>
+            @endif
+        </div>
+
+        {{-- Rating (si existe) --}}
+        @if($producto->rating ?? false)
+            <div class="product-rating">
+                <div class="stars">
+                    @for($i = 1; $i <= 5; $i++)
+                        <svg class="star {{ $i <= $producto->rating ? 'star-filled' : '' }}" 
+                             width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+                            <path d="M7 0l1.545 4.755h5l-4.045 2.94 1.545 4.755L7 9.51l-4.045 2.94 1.545-4.755L.455 4.755h5L7 0z"/>
+                        </svg>
+                    @endfor
+                </div>
+                <span class="rating-count">({{ $producto->reviews_count ?? 0 }})</span>
+            </div>
+        @endif
+    </div>
+</article>
+```
+
+
+--------------------------------------------------
+ARCHIVO: \resources\views\components\ui\section-header.blade.php
+--------------------------------------------------
+```php
+<div class="section-header" data-reveal="fade-up">
+    @if(isset($label))
+        <span class="section-label">{{ $label }}</span>
+    @endif
+    
+    <h2 class="section-title">{{ $title }}</h2>
+    
+    @if(isset($description))
+        <p class="section-description">{{ $description }}</p>
+    @endif
+
+    @if(isset($link))
+        <a href="{{ $link['url'] }}" class="section-link">
+            {{ $link['text'] }}
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M3 8h10m0 0l-3-3m3 3l-3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </a>
+    @endif
+</div>
 ```
 
 

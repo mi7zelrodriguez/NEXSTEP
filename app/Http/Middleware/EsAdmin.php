@@ -11,8 +11,11 @@ class EsAdmin
 {
     public function handle(Request $request, Closure $next): Response
     {
-        // Validamos usando el helper del Modelo Usuario que creamos
-        if (Auth::check() && Auth::user()->esAdmin()) {
+        /** @var \App\Models\Usuario $user */
+        $user = Auth::user();
+
+        // Ahora el editor sabe que $user es de tipo Usuario y reconocerá esAdmin()
+        if ($user && $user->esAdmin()) {
             return $next($request);
         }
 

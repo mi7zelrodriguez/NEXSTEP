@@ -40,7 +40,7 @@ class AutenticacionController extends Controller
         ]);
 
         Auth::login($usuario);
-        
+
         // Fusión de carrito invitado -> usuario
         $this->carritoService->fusionarCarritoAlLogin($usuario->id);
 
@@ -56,11 +56,11 @@ class AutenticacionController extends Controller
     {
         if (Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
             $request->session()->regenerate();
-            
-            // Fusión de carrito
-            $this->carritoService->fusionarCarritoAlLogin(Auth::id());
 
-            if (Auth::user()->esAdmin()) {
+            /** @var \App\Models\Usuario $user */
+            $user = Auth::user();
+
+            if ($user->esAdmin()) {
                 return redirect()->route('admin.dashboard');
             }
 
