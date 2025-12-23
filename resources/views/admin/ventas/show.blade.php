@@ -60,7 +60,7 @@
         <div class="form-section">
             <h3 style="margin-bottom: 20px; font-size: 1.1rem;">Datos del Cliente</h3>
             @php $cliente = $venta->snapshot_direccion_envio; @endphp
-            
+
             <div style="margin-bottom: 15px;">
                 <label class="form-label" style="color: #666;">Nombre</label>
                 <div>{{ $cliente['cliente_nombre'] ?? 'N/A' }}</div>

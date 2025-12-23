@@ -2,8 +2,9 @@ import './bootstrap';
 import Cart from './Modules/Cart';
 import Product from './Modules/Product';
 import Checkout from './Modules/Checkout';
-import Home from './Modules/Home'; // <--- Importamos el nuevo módulo
+import Home from './Modules/Home';
 import Support from './Modules/Support';
+import Catalogo from './Modules/Catalogo'; // NUEVO IMPORT
 import Toast from './Core/Toast';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -13,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 2. Inicializar Módulos por Página
     if (document.querySelector('.hero-slider')) {
-        new Home(); // <--- Activa el slider y animaciones
+        new Home();
     }
 
     if (document.querySelector('.product-detail-container')) {
@@ -28,7 +29,12 @@ document.addEventListener('DOMContentLoaded', () => {
         new Support();
     }
 
-    // 3. Header Scroll Effect (Para que cambie al bajar)
+    // NUEVO: Inicializar Catálogo con filtros
+    if (document.querySelector('[data-catalog-filters]')) {
+        new Catalogo();
+    }
+
+    // 3. Header Scroll Effect
     const header = document.querySelector('.site-header');
     if (header) {
         window.addEventListener('scroll', () => {
@@ -40,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 4. Notificaciones Flash (Sesión PHP)
+    // 4. Notificaciones Flash
     const flashSuccess = document.getElementById('flash-success');
     const flashError = document.getElementById('flash-error');
     if (flashSuccess && flashSuccess.value) Toast.show(flashSuccess.value, 'success');
@@ -48,14 +54,11 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 /**
- * ============================================================
- * EXPOSICIÓN GLOBAL DE FUNCIONES (Bridge para onclick="")
- * ============================================================
+ * Funciones globales para onclick
  */
 
-// Lógica de Wishlist (Ajax Global)
+// Wishlist toggle
 window.toggleWishlist = async function(id, btn) {
-    // Animación optimista inmediata
     btn.classList.toggle('active');
     
     try {
@@ -69,18 +72,17 @@ window.toggleWishlist = async function(id, btn) {
             btn.classList.remove('active');
         }
     } catch (error) {
-        // Si falla (ej: no logueado), revertimos y avisamos
         btn.classList.toggle('active');
         
         if (error.response && error.response.status === 401) {
-            window.location.href = '/login'; // Redirigir a login
+            window.location.href = '/login';
         } else {
             Toast.show('Error al procesar solicitud', 'error');
         }
     }
 };
 
-// Lógica de Cantidad (Producto)
+// Quantity update
 window.updateQty = function(change) {
     const input = document.getElementById('cantidadInput');
     if(!input) return;

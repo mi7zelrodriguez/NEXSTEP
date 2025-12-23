@@ -1,5 +1,5 @@
 /* ===============================================
-   HERO SECTION - Premium Streetwear Style
+   HERO SECTION - ABSOLUTE CENTER (GRID METHOD)
    =============================================== */
 
 .hero-section {
@@ -9,8 +9,8 @@
     min-height: 700px;
     overflow: hidden;
     background: #000;
-    margin: 0 !important;      /* <--- AGREGADO: Asegura que no haya margen externo */
-    padding: 0 !important;     /* <--- AGREGADO: Asegura que no haya relleno */
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
 /* Hero Slider Container */
@@ -79,39 +79,68 @@
     z-index: 2;
 }
 
-/* Content Wrapper */
+/* ==========================================================================
+   CORRECCIÓN DEFINITIVA: CSS GRID + AJUSTE VERTICAL
+   ========================================================================== */
 .hero-content-wrapper {
     position: relative;
     width: 100%;
     height: 100vh !important;
-    display: flex !important;
-    align-items: center !important;        /* Centra verticalmente */
-    justify-content: flex-end !important;    /* Centra horizontalmente */
-    text-align: center !important;         /* Centra el texto */
+
+    /* Usamos GRID como pediste */
+    display: grid !important;
+
+    /* CAMBIO CLAVE:
+       Vertical: 'start' (para poder empujarlo hacia abajo con padding)
+       Horizontal: 'center' (para mantener el centrado perfecto) */
+    place-items: start center !important;
+    place-content: start center !important;
+
     z-index: 20;
-    pointer-events: none;       /* Permite que los clicks pasen al contenido */
-    padding: 0 20px;            /* Espacio lateral en móviles */
-    padding-bottom: 15vh; /* espacio desde el fondo */
+    pointer-events: none;
+
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+
+    /* AJUSTE VERTICAL:
+       Subimos a 35vh para bajar el texto considerablemente.
+       Esto lo deja visualmente centrado pero no "pegado arriba". */
+    padding-top: 35vh !important;
+    padding-bottom: 0 !important;
 }
 
-
+/* Forzamos al contenedor interno a comportarse y no empujar */
 .hero-content-wrapper .container {
     position: relative !important;
     z-index: 30 !important;
-    width: 100%;
-    max-width: 700px;
-    margin: 0 auto;
-    padding: 0 40px;
-    pointer-events: auto !important; /* Reactiva los clicks aquí */
+
+    width: 100% !important;
+    max-width: 100% !important; /* Ignoramos el límite global de Laravel */
+    margin: 0 !important;
+    padding: 0 20px !important; /* Solo un pequeño margen de seguridad */
+
+    display: flex;
+    flex-direction: column;
+    align-items: center !important; /* Centrado horizontal estricto */
+    justify-content: center !important;
+
+    pointer-events: auto !important;
 }
 
+/* El bloque de contenido final */
 .hero-content {
     position: relative;
     z-index: 22;
-    max-width: 900px;           /* Limita el ancho para que no se desborde */
-    margin: 0 auto;             /* Centra horizontalmente */
-    padding: 0;
-    pointer-events: auto;
+    width: 100%;
+    max-width: 900px;
+
+    /* Centrado interno */
+    display: flex;
+    flex-direction: column;
+    align-items: center !important;
+    text-align: center !important;
+
+    margin: 0 auto !important;
     isolation: isolate;
 }
 
@@ -150,42 +179,36 @@
     margin-bottom: 30px;
     text-transform: uppercase;
     opacity: 0;
-    transform: translateY(50px); /* Se mueve 50px abajo */
-    transition: all 0.8s cubic-bezier(0.215, 0.610, 0.355, 1.000); /* Efecto suave */
+    transform: translateY(50px);
+    transition: all 0.8s cubic-bezier(0.215, 0.610, 0.355, 1.000);
+
+    width: 100%;
+    text-align: center; /* Aseguramos centrado de texto */
 }
 
-/* Cuando el slide tiene la clase .active, todo vuelve a su sitio */
 .hero-slide.active .hero-title {
     opacity: 1;
     transform: translateY(0);
-    transition-delay: 0.3s; /* Espera 0.3s antes de empezar */
+    transition-delay: 0.3s;
 }
 
-/* ESTE ES EL BLOQUE QUE DEBE QUEDARSE (Modifícalo para que quede así): */
 .title-line {
-    position: relative;
-    display: block; /* Asegúrate de agregar esto si no está */
+    display: block;
     opacity: 0;
     transform: translateY(100px);
-    transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); /* Usa 'all' para suavizar */
+    transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Animación cuando el slide se activa */
 .hero-slide.active .title-line {
-    opacity: 1;           /* Visible */
-    transform: translateY(0); /* Posición original */
-}
-
-/* Estas reglas activan la animación cuando el slide es .active */
-.hero-slide.active .title-line:nth-child(1) {
     opacity: 1;
     transform: translateY(0);
+}
+
+.hero-slide.active .title-line:nth-child(1) {
     transition-delay: 0.4s;
 }
 
 .hero-slide.active .title-line:nth-child(2) {
-    opacity: 1;
-    transform: translateY(0);
     transition-delay: 0.5s;
 }
 
@@ -194,8 +217,14 @@
     font-size: clamp(1rem, 1.5vw, 1.25rem);
     line-height: 1.6;
     color: rgba(255, 255, 255, 0.85);
-    max-width: 550px;
+    max-width: 600px;
     margin-bottom: 40px;
+
+    /* Centrado explícito */
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+
     opacity: 0;
     transform: translateY(30px);
     transition: all 0.8s cubic-bezier(0.215, 0.610, 0.355, 1.000);
@@ -207,11 +236,14 @@
     transition-delay: 0.6s;
 }
 
-/* Hero Actions */
+/* Hero Actions - Aseguramos centrado */
 .hero-actions {
     display: flex;
     gap: 20px;
     flex-wrap: wrap;
+    justify-content: center !important; /* Centrado de botones */
+
+    width: 100%;
     opacity: 0;
     transform: translateY(30px);
     transition: all 0.8s cubic-bezier(0.215, 0.610, 0.355, 1.000);
@@ -227,6 +259,7 @@
 .btn-hero {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 10px;
     font-size: 14px;
     font-weight: 700;
@@ -300,6 +333,7 @@
     align-items: center;
     justify-content: center;
     gap: 30px;
+    max-width: 100% !important; /* Asegura que los controles también se centren */
 }
 
 .hero-nav {

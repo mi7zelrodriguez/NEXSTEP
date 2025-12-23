@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>NEXSTEP | Admin Panel</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -11,7 +12,7 @@
         <a href="{{ route('admin.dashboard') }}" class="brand">
             NEXSTEP <span style="opacity:0.5; font-weight:300;">ADMIN</span>
         </a>
-        
+
         <div class="nav-group">
             <div class="nav-label">Principal</div>
             <a href="{{ route('admin.dashboard') }}" class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">

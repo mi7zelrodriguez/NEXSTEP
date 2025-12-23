@@ -232,3 +232,25 @@ body {
 .hero-section .hero-content * {
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5) !important;
 }
+
+/* Fix para el Logo y Header */
+.site-header {
+    position: relative; /* O fixed si es sticky */
+    z-index: 1000; /* Asegura que esté encima de todo */
+    background-color: #fff; /* Fondo sólido por si el banner lo tapa */
+    box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+}
+
+.brand-logo img {
+    display: block;
+    max-height: 40px; /* Altura controlada */
+    width: auto;
+    object-fit: contain;
+}
+
+/* Si el logo es blanco y el fondo blanco, invertir color o poner fondo oscuro temporal */
+.site-header.transparent {
+    background: transparent;
+    position: absolute;
+    width: 100%;
+}

@@ -11,7 +11,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProductoAdminController;
 use App\Http\Controllers\Admin\VentaAdminController;
 use App\Http\Controllers\ClienteController;
-    
+
 // Página de Inicio
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
@@ -37,10 +37,12 @@ Route::get('/soporte', function () {
 // RUTAS DE AUTENTICACIÓN
 Route::middleware('guest')->group(function () {
     Route::get('/registro', [AutenticacionController::class, 'mostrarRegistro'])->name('registro');
-    Route::post('/registro', [AutenticacionController::class, 'procesarRegistro']);
-    
+    Route::post('/registro', [AutenticacionController::class, 'procesarRegistro'])
+    ->middleware('throttle:5,1');;
+
     Route::get('/login', [AutenticacionController::class, 'mostrarLogin'])->name('login');
-    Route::post('/login', [AutenticacionController::class, 'procesarLogin']);
+    Route::post('/login', [AutenticacionController::class, 'procesarLogin'])
+    ->middleware('throttle:5,1');
 });
 
 Route::post('/salir', [AutenticacionController::class, 'cerrarSesion'])
@@ -49,12 +51,12 @@ Route::post('/salir', [AutenticacionController::class, 'cerrarSesion'])
 
 // GRUPO ADMIN (Protegido)
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    
+
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-    
+
     // Productos (CRUD completo)
     Route::resource('productos', ProductoAdminController::class);
-    
+
     // Ventas (Solo Index, Show y Update)
     Route::resource('ventas', VentaAdminController::class)->only(['index', 'show', 'update']);
 });

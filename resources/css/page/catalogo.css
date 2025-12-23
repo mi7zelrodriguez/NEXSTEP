@@ -1,0 +1,120 @@
+/* resources/css/pages/catalogo.css */
+
+:root {
+    --catalog-gap: 40px;
+    --sidebar-width: 280px;
+}
+
+/* Hero Section "Grande" */
+.catalog-hero {
+    padding: 80px 20px;
+    text-align: center;
+    background-color: #f9f9f9;
+    margin-bottom: 60px;
+}
+
+.catalog-title {
+    font-size: 4rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -2px;
+    margin: 0;
+    line-height: 1;
+}
+
+.catalog-subtitle {
+    font-size: 1.2rem;
+    color: #666;
+    margin-top: 15px;
+    font-weight: 500;
+}
+
+/* Layout Grid Desacoplado */
+.catalog-layout {
+    display: grid;
+    grid-template-columns: var(--sidebar-width) 1fr;
+    gap: 60px;
+    margin-bottom: 100px;
+    align-items: start;
+}
+
+/* Sidebar Estético */
+.catalog-sidebar {
+    position: sticky;
+    top: 120px; /* Se queda fijo al scrollear */
+    padding-right: 20px;
+    border-right: 1px solid #eee;
+}
+
+.filter-group {
+    margin-bottom: 40px;
+}
+
+.filter-title {
+    font-size: 0.9rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+    display: block;
+}
+
+.filter-list {
+    list-style: none;
+    padding: 0;
+}
+
+.filter-link {
+    display: block;
+    padding: 8px 0;
+    color: #666;
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: color 0.3s ease, transform 0.3s ease;
+}
+
+.filter-link:hover {
+    color: #000;
+    transform: translateX(5px); /* Efecto sutil */
+}
+
+.filter-link.active {
+    font-weight: 700;
+    color: #000;
+}
+
+/* Toolbar */
+.catalog-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.product-count {
+    font-size: 0.9rem;
+    color: #888;
+    font-weight: 600;
+}
+
+/* Grid de Productos "Grande" */
+.catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); /* Tarjetas más anchas */
+    gap: 40px 30px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    .catalog-layout {
+        grid-template-columns: 1fr; /* Sidebar colapsa o desaparece */
+    }
+    .catalog-sidebar {
+        display: none; /* Idealmente, mover a un drawer/modal móvil */
+    }
+    .catalog-title {
+        font-size: 2.5rem;
+    }
+}
