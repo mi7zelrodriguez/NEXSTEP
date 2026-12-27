@@ -33,5 +33,5 @@
 @endsection
 
 @push('scripts')
-    @vite('resources/js/modules/Home.js')
+    @vite('resources/js/Modules/Home.js')
 @endpush

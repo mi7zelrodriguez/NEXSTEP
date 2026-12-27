@@ -35,7 +35,9 @@ body {
     color: #000;
 }
 
-.brand, .nav-link, .cart-trigger {
+.site-header .brand,
+.site-header .nav-link,
+.site-header .cart-trigger {
     color: #000 !important;
 }
 
@@ -231,6 +233,16 @@ body {
 /* Forzar que el texto sea visible */
 .hero-section .hero-content * {
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* El botón principal tiene fondo blanco: texto negro y sin sombra */
+.hero-section .hero-actions .btn-hero-primary {
+    color: #000 !important;
+    text-shadow: none !important;
+}
+
+.hero-section .hero-actions .btn-hero-primary:hover {
+    color: #fff !important;
 }
 
 /* Fix para el Logo y Header */
