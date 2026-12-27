@@ -1,59 +1,105 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# NEXSTEP
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Tienda en línea de zapatillas hecha con Laravel 12. Permite explorar el catálogo, comprar como invitado o con cuenta, y administrar productos y pedidos desde un panel.
 
-## About Laravel
+Proyecto individual de [Mitzel Rodriguez](https://github.com/mi7zelrodriguez), estudiante de Ingeniería de Sistemas e Informática en la Universidad Nacional del Santa.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Funcionalidades
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Tienda**
+- Catálogo con filtros, orden y tallas con stock propio.
+- Carrito persistente en base de datos. Si el invitado inicia sesión, su carrito pasa a su cuenta.
+- Compra con cupones de descuento, costo de envío, impuestos y confirmación del pedido.
+- Pago **simulado**: no se conecta con ninguna pasarela real.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Cuenta de cliente**
+- Registro e inicio de sesión con límite de intentos.
+- Lista de deseos e historial de pedidos.
 
-## Learning Laravel
+**Panel de administración**
+- Resumen de ingresos, pedidos pendientes y variantes con poco stock.
+- Gestión de productos y cambio de estado de los pedidos.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Tecnologías
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Capa | Herramientas |
+|---|---|
+| Backend | PHP 8.2+, Laravel 12, Eloquent |
+| Frontend | Blade, JavaScript, CSS, Tailwind CSS 4, Vite 7 |
+| Base de datos | MySQL o SQLite, con migraciones y datos de ejemplo |
 
-## Laravel Sponsors
+## Arquitectura
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+El proyecto sigue MVC y separa la lógica de negocio de los controladores:
 
-### Premium Partners
+```text
+app/
+├── Http/           Controladores, validación de formularios y middleware
+├── Services/       Carrito, precios, compra e inventario
+├── Repositories/   Interfaces y su implementación con Eloquent
+├── DTOs/           Datos que reciben las vistas
+├── Policies/       Reglas de autorización
+└── Models/         Modelos y relaciones
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Decisiones principales:
 
-## Contributing
+- **Compra en una transacción.** El pedido, sus detalles y el descuento de stock se guardan juntos; si algo falla, no queda nada a medias.
+- **Bloqueo de stock.** La fila de la variante se bloquea al vender (`lockForUpdate`) y cada movimiento queda en un historial.
+- **Copia de precios.** El pedido guarda el nombre y el precio del momento, así que un cambio posterior en el producto no lo altera.
+- **Repositorios con interfaces.** Los servicios dependen de contratos, no de Eloquent directamente.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Instalación
 
-## Code of Conduct
+Necesitas PHP 8.2 o superior, Composer y Node.js 20.19 o superior.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+git clone https://github.com/mi7zelrodriguez/NEXSTEP.git
+cd NEXSTEP
+composer install
+npm install
+php -r "copy('.env.example', '.env');"
+php artisan key:generate
+php artisan migrate --seed
+```
 
-## Security Vulnerabilities
+Por defecto usa SQLite. Si Laravel pregunta si quieres crear el archivo de la base de datos, responde que sí. Para usar MySQL, crea una base de datos vacía y cambia esto en `.env` antes de migrar:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=nexstep
+DB_USERNAME=tu_usuario
+DB_PASSWORD=tu_contraseña
+```
 
-## License
+Inicia la aplicación con dos terminales:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+php artisan serve
+```
+
+```bash
+npm run dev
+```
+
+Luego abre <http://127.0.0.1:8000>.
+
+### Cuentas de prueba
+
+Las crean los datos de ejemplo y son solo para uso local.
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Administrador | `admin@nexstep.com` | `admin123` |
+| Cliente | `cliente@demo.com` | `cliente123` |
+
+El panel está en `/admin`.
+
+## Pendiente
+
+- Pruebas automatizadas de la compra y el inventario.
+- Validar el cupón antes de enviar el pedido; hoy se valida al confirmarlo.
+- Integrar una pasarela de pago real.
+- Publicar una demo en línea.
